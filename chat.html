@@ -439,7 +439,7 @@ async function openConversation(conversation){
  await stopTyping();
  if(readSubscription){await supabaseClient.removeChannel(readSubscription);readSubscription=null;}
  if(typingSubscription){await supabaseClient.removeChannel(typingSubscription);typingSubscription=null;}
- if(peerConnection&&activeCall)await hangupCall();
+ if((peerConnection||livekitRoom)&&activeCall)await hangupCall();
  currentConversation=conversation;
  conversationBlocked=false;
  if(!conversation.is_group){
