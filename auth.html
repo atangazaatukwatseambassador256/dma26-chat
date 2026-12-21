@@ -168,20 +168,70 @@
       and login will be connected in the next development stage.
     </div>
   </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
-    document.getElementById("registerForm").addEventListener("submit", function(event) {
+    const SUPABASE_URL = 'https://yfjvqxnrohqxyghbytfn.supabase.co';
+
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_zYrO-tjmnhybxD_N_E0svg_ZP5hgZuX';
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
+
+    document.getElementById("registerForm").addEventListener("submit", async function(event) {
       event.preventDefault();
 
+      const realName = document.getElementById("realName").value.trim();
+      const nickname = document.getElementById("nickname").value.trim();
+      const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
       const confirmPassword = document.getElementById("confirmPassword").value;
 
       if (password !== confirmPassword) {
-        alert("Your passwords do not match. Please try again.");
+        alert("Your passwords do not match.");
         return;
       }
 
-      alert("Your registration design is ready. Real account creation will be connected securely in the next stage.");
+      if (nickname.length < 3) {
+        alert("Your nickname must have at least 3 characters.");
+        return;
+      }
+
+      const button = document.querySelector(".submit");
+      button.disabled = true;
+      button.textContent = "Creating account...";
+
+      try {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              real_name: realName,
+              nickname: nickname
+            }
+          }
+        });
+
+        if (error) throw error;
+
+        if (!data.session) {
+          alert("Account created, but no active session was returned. Check your email confirmation settings.");
+          return;
+        }
+
+        alert("Welcome to DMA 26 Chat! Your account has been created.");
+
+        window.location.href = "chat.html";
+
+      } catch (error) {
+        alert("Registration failed: " + error.message);
+      } finally {
+        button.disabled = false;
+        button.textContent = "Create Account";
+      }
     });
   </script>
 
