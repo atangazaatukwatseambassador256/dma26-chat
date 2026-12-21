@@ -66,5 +66,6 @@ jobs:
                   raise SystemExit(f'Unbalanced dollar quotes in {path}')
               if re.search(r'^\s*(?:as \$|\$;)\s*$', sql, flags=re.M):
                   raise SystemExit(f'Malformed dollar quote in {path}')
-              print(f'OK: {path}')
+              parse_sql(sql)
+              print(f'OK: PostgreSQL syntax: {path}')
           PY
