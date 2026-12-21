@@ -134,7 +134,7 @@ async function openGroupManager(group){
  manageGroup=group;$('manageTitle').textContent=group.group_name||'Group settings';$('renameInput').value=group.group_name||'';
  $('manageNotice').textContent='Loading group members...';$('manageModal').classList.add('open');
  const [{data:admins,error:adminError},{data:members,error:memberError}]=await Promise.all([
-  db.from('group_admins').select('user_id').eq('conversation_id',group.id),
+  db.rpc('dma26_get_group_admins',{target_conversation:group.id}),
   db.rpc('get_conversation_members',{target_conversation:group.id})
  ]);
  if(adminError||memberError){manageSay('Could not load group details: '+(adminError||memberError).message,true);return;}
