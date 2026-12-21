@@ -452,7 +452,7 @@ async function openConversation(conversation){
  document.getElementById('voiceCallButton').disabled=conversationBlocked||!!conversation.is_group;
  document.getElementById('videoCallButton').disabled=conversationBlocked||!!conversation.is_group;
  messageInput.placeholder=conversationBlocked?"Messaging unavailable because of a block or the other member's privacy settings.":'Type a message...';
- if(conversationBlocked)showNotice('This private conversation is unavailable because of a block or the other member's privacy settings.',true);
+ if(conversationBlocked)showNotice("This private conversation is unavailable because of a block or the other member's privacy settings.",true);
  document.body.classList.add("show-chat");
  if(messageSubscription){
   await supabaseClient.removeChannel(messageSubscription);
