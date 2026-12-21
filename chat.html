@@ -452,8 +452,8 @@ async function openConversation(conversation){
  subscribeToReadReceipts(conversation.id);
  subscribeToTyping(conversation.id);
  await subscribeToCalls(conversation.id);
- document.getElementById("voiceCallButton").disabled=!!conversation.is_group;
- document.getElementById("videoCallButton").disabled=!!conversation.is_group;
+ document.getElementById("voiceCallButton").disabled=conversationBlocked||!!conversation.is_group;
+ document.getElementById("videoCallButton").disabled=conversationBlocked||!!conversation.is_group;
  messageInput.focus();
 }
 
