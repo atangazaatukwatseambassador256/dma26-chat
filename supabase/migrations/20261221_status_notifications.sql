@@ -460,7 +460,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select actor = auth.uid() and exists (
     select 1
     from public.conversation_members cm
@@ -469,7 +469,7 @@ as $
       and cm.user_id <> actor
       and lower(coalesce(up.preferences ->> 'whoCanMessage', 'everyone')) = 'nobody'
   );
-$;
+$$;
 
 revoke all on function public.dma26_conversation_restricts_sender(uuid, uuid) from public;
 grant execute on function public.dma26_conversation_restricts_sender(uuid, uuid) to authenticated;
