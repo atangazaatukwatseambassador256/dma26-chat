@@ -431,7 +431,9 @@ stable
 security definer
 set search_path = ''
 as $$
-  select actor = auth.uid() and exists (
+  select actor = auth.uid()
+    and exists (select 1 from public.conversation_members mine where mine.conversation_id = target_conversation and mine.user_id = actor)
+    and exists (
     select 1
     from public.conversation_members cm
     where cm.conversation_id = target_conversation
@@ -639,6 +641,7 @@ declare
   message_rule text;
 begin
   if actor is null or actor <> auth.uid() then return true; end if;
+  if not exists (select 1 from public.conversation_members mine where mine.conversation_id = target_conversation and mine.user_id = actor) then return true; end if;
   for recipient in
     select cm.user_id
     from public.conversation_members cm
@@ -715,7 +718,7 @@ using (
   )
 );
 
-create or replace function public.dma26_can_receive_direct_call(sender_user uuid)
+create or replace function public.dma26_can_receive_direct_call(target_conversation uuid, sender_user uuid)
 returns boolean
 language plpgsql
 stable
@@ -726,6 +729,10 @@ declare
   preference_rule text;
 begin
   if auth.uid() is null or sender_user is null or sender_user = auth.uid() then
+    return false;
+  end if;
+  if not exists (select 1 from public.conversation_members where conversation_id = target_conversation and user_id = auth.uid())
+     or not exists (select 1 from public.conversation_members where conversation_id = target_conversation and user_id = sender_user) then
     return false;
   end if;
   if exists (
@@ -748,5 +755,5 @@ begin
   return true;
 end;
 $$;
-revoke all on function public.dma26_can_receive_direct_call(uuid) from public;
-grant execute on function public.dma26_can_receive_direct_call(uuid) to authenticated;
+revoke all on function public.dma26_can_receive_direct_call(uuid, uuid) from public;
+grant execute on function public.dma26_can_receive_direct_call(uuid, uuid) to authenticated;
