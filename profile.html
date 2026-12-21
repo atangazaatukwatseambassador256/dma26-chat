@@ -244,18 +244,34 @@ function showNotice(message, success = false) {
   notice.style.color = success ? "#008f70" : "#d93025";
 }
 
-function showAvatar(url, nickname = "") {
+function avatarStoragePath(value) {
+  if (!value) return "";
+  const marker = "/storage/v1/object/public/profile-pictures/";
+  const signedMarker = "/storage/v1/object/sign/profile-pictures/";
+  if (value.includes(marker)) return decodeURIComponent(value.split(marker).pop().split("?")[0]);
+  if (value.includes(signedMarker)) return decodeURIComponent(value.split(signedMarker).pop().split("?")[0]);
+  return value;
+}
+async function showAvatar(value, nickname = "") {
   avatar.replaceChildren();
-
-  if (url) {
-    const img = document.createElement("img");
-    img.src = url;
-    img.alt = "Profile picture";
-    avatar.appendChild(img);
-  } else {
-    avatar.textContent =
-      nickname.trim().charAt(0).toUpperCase() || "ME";
+  if (!value) {
+    avatar.textContent = nickname.trim().charAt(0).toUpperCase() || "ME";
+    return;
   }
+  let displayUrl = value;
+  if (!value.startsWith("data:") && !value.startsWith("blob:")) {
+    const path = avatarStoragePath(value);
+    const { data, error } = await supabase.storage.from("profile-pictures").createSignedUrl(path, 3600);
+    displayUrl = error ? "" : data?.signedUrl || "";
+  }
+  if (!displayUrl) {
+    avatar.textContent = nickname.trim().charAt(0).toUpperCase() || "ME";
+    return;
+  }
+  const img = document.createElement("img");
+  img.src = displayUrl;
+  img.alt = "Profile picture";
+  avatar.appendChild(img);
 }
 
 async function loadProfile() {
@@ -413,11 +429,7 @@ form.addEventListener("submit", async function(event) {
           uploadError.message);
       }
 
-      const { data: publicData } = supabase.storage
-        .from("profile-pictures")
-        .getPublicUrl(filePath);
-
-      avatarUrl = publicData.publicUrl;
+      avatarUrl = filePath;
     }
 
     const { error: publicError } = await supabase
