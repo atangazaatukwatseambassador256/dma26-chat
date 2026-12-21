@@ -134,18 +134,41 @@ footer{text-align:center;padding:25px;color:#8292aa}
 <footer>© 2026 DMA 26 Chat</footer>
 
 <script>
-document.getElementById("save").addEventListener("click",function(){
- const settings={
-  profilePicture:document.getElementById("photo").value,
-  onlineStatus:document.getElementById("online").checked,
-  lastSeen:document.getElementById("lastSeen").checked,
-  readReceipts:document.getElementById("readReceipts").checked,
-  whoCanMessage:document.getElementById("messages").value
+const SUPABASE_URL='https://yfjvqxnrohqxyghbytfn.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_zYrO-tjmnhybxD_N_E0svg_ZP5hgZuX';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let currentUser=null;
+const ids=['photo','online','lastSeen','readReceipts','messages'];
+function message(text,isError=false){const el=document.getElementById('notice');el.textContent=text;el.style.color=isError?'#ff829b':'#48d6b5';}
+async function loadPreferences(){
+ const {data,error}=await db.auth.getUser();
+ if(error||!data.user){location.replace('login.html');return;}
+ currentUser=data.user;
+ const {data:row,error:readError}=await db.from('user_preferences').select('preferences').eq('user_id',currentUser.id).maybeSingle();
+ if(readError){message('Could not load saved preferences: '+readError.message,true);return;}
+ const p=row?.preferences||{};
+ if(p.profilePicture)document.getElementById('photo').value=p.profilePicture;
+ if(typeof p.onlineStatus==='boolean')document.getElementById('online').checked=p.onlineStatus;
+ if(typeof p.lastSeen==='boolean')document.getElementById('lastSeen').checked=p.lastSeen;
+ if(typeof p.readReceipts==='boolean')document.getElementById('readReceipts').checked=p.readReceipts;
+ if(p.whoCanMessage)document.getElementById('messages').value=p.whoCanMessage;
+}
+document.getElementById('save').addEventListener('click',async()=>{
+ if(!currentUser){message('Please sign in again.',true);return;}
+ const preferences={
+  profilePicture:document.getElementById('photo').value,
+  onlineStatus:document.getElementById('online').checked,
+  lastSeen:document.getElementById('lastSeen').checked,
+  readReceipts:document.getElementById('readReceipts').checked,
+  whoCanMessage:document.getElementById('messages').value
  };
-
- document.getElementById("notice").textContent=
- "Preferences preview updated. Permanent secure saving will be connected to your account database later.";
+ const button=document.getElementById('save');button.disabled=true;button.textContent='Saving...';
+ const {error}=await db.from('user_preferences').upsert({user_id:currentUser.id,preferences,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ button.disabled=false;button.textContent='Save Privacy Preferences';
+ if(error){message('Could not save preferences: '+error.message,true);return;}
+ message('Your privacy preferences have been saved to your DMA 26 account.');
 });
+loadPreferences();
 </script>
 </body>
 </html>
