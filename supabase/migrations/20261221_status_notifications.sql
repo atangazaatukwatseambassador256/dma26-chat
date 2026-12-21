@@ -501,7 +501,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   insert into public.group_admins(conversation_id, user_id)
   select c.id, c.created_by
@@ -512,7 +512,7 @@ begin
   on conflict do nothing;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists dma26_group_creator_admin on public.conversations;
 drop trigger if exists dma26_group_creator_admin_member on public.conversation_members;
