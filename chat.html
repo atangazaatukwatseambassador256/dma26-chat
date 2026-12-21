@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#075e54">
 <title>DMA 26 Chat</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--green:#075e54;--green2:#128c7e;--light:#d9fdd3;--bg:#efeae2;--muted:#667781}
@@ -44,7 +45,7 @@ button,input{font:inherit}button{cursor:pointer}
 .chat-header{height:65px;min-height:65px;padding:10px 18px;display:flex;align-items:center;gap:13px;background:#f0f2f5;border-bottom:1px solid #ddd}
 .chat-user{flex:1;min-width:0}.chat-user strong{display:block;margin-bottom:4px;font-size:15px}.chat-user small{color:#667781;font-size:12px}
 .header-actions{display:flex;gap:8px}.header-actions button{border:0;background:transparent;color:var(--green);font-size:20px;padding:7px;border-radius:50%}
-.call-modal{display:none;position:fixed;inset:0;z-index:1000;background:#071b22ed;align-items:center;justify-content:center;padding:18px}.call-modal.open{display:flex}.call-panel{width:min(720px,100%);background:#102d36;color:white;border:1px solid #31515a;border-radius:18px;padding:20px;text-align:center}.call-videos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.call-videos video{width:100%;max-height:260px;min-height:120px;object-fit:cover;background:#061419;border-radius:12px}.call-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.call-actions button{padding:12px 20px;border:0;border-radius:10px;background:#128c7e;color:white;font-weight:bold}.call-actions .danger{background:#c0392b}.call-status{color:#b8d8d2;font-size:13px;margin:8px 0 14px}@media(max-width:520px){.call-videos{grid-template-columns:1fr}.call-videos video{max-height:190px}}
+.call-modal{display:none;position:fixed;inset:0;z-index:1000;background:#071b22ed;align-items:center;justify-content:center;padding:18px}.call-modal.open{display:flex}.call-panel{width:min(720px,100%);background:#102d36;color:white;border:1px solid #31515a;border-radius:18px;padding:20px;text-align:center}.call-videos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.livekit-grid{display:none;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:15px 0;max-height:55vh;overflow:auto}.livekit-tile{position:relative;min-height:150px;background:#061419;border-radius:12px;overflow:hidden;display:grid;place-items:center;color:#d7e9e6}.livekit-tile video{width:100%;height:100%;max-height:360px;object-fit:cover}.livekit-tile audio{width:90%}.livekit-name{position:absolute;bottom:7px;left:8px;background:#0009;padding:4px 7px;border-radius:6px;font-size:12px}.call-videos video{width:100%;max-height:260px;min-height:120px;object-fit:cover;background:#061419;border-radius:12px}.call-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.call-actions button{padding:12px 20px;border:0;border-radius:10px;background:#128c7e;color:white;font-weight:bold}.call-actions .danger{background:#c0392b}.call-status{color:#b8d8d2;font-size:13px;margin:8px 0 14px}@media(max-width:520px){.call-videos{grid-template-columns:1fr}.call-videos video{max-height:190px}}
 .back{display:none;color:var(--green);cursor:pointer;font-size:23px}
 #notice{padding:5px 15px;color:var(--green);font-size:12px;text-align:center;background:#f8f9fa;min-height:24px}
 .messages{flex:1;overflow-y:auto;padding:25px 7%;display:flex;flex-direction:column;gap:9px;background-color:#efeae2;background-image:radial-gradient(circle at 15% 25%,transparent 0 9px,rgba(65,85,75,.055) 10px 11px,transparent 12px),radial-gradient(circle at 80% 70%,transparent 0 13px,rgba(65,85,75,.045) 14px 15px,transparent 16px);background-size:100px 100px,140px 140px}
@@ -177,7 +178,7 @@ button,input{font:inherit}button{cursor:pointer}
 </div></div>
 <div class="call-modal" id="callModal" role="dialog" aria-modal="true" aria-label="DMA 26 call">
  <div class="call-panel"><h2 id="callTitle">DMA 26 Call</h2><p id="callStatus" class="call-status">Connecting...</p>
-  <div class="call-videos"><video id="localCallVideo" autoplay muted playsinline></video><video id="remoteCallVideo" autoplay playsinline></video></div>
+  <div class="call-videos"><video id="localCallVideo" autoplay muted playsinline></video><video id="remoteCallVideo" autoplay playsinline></video></div><div class="livekit-grid" id="livekitGrid"></div>
   <div class="call-actions"><button id="acceptCallButton" type="button">Accept</button><button id="declineCallButton" class="danger" type="button">Decline</button><button id="hangupCallButton" class="danger" type="button">End Call</button></div>
  </div>
 </div>
@@ -198,6 +199,7 @@ let typingUsers=new Set();
 let readReceipts=new Map();
 const callChannels=new Map();
 let peerConnection=null,localCallStream=null,remoteCallStream=null,activeCall=null,pendingIncomingCall=null,pendingIceCandidates=[];
+let livekitRoom=null;
 let onlineChannel=null;
 let onlineUsers=new Set();
 let conversations=[];
@@ -451,8 +453,8 @@ async function openConversation(conversation){
  messageInput.disabled=conversationBlocked;sendButton.disabled=conversationBlocked;
  document.getElementById('voiceNoteButton').disabled=conversationBlocked;
  document.getElementById('attachmentButton').disabled=conversationBlocked;
- document.getElementById('voiceCallButton').disabled=conversationBlocked||!!conversation.is_group;
- document.getElementById('videoCallButton').disabled=conversationBlocked||!!conversation.is_group;
+ document.getElementById('voiceCallButton').disabled=conversationBlocked;
+ document.getElementById('videoCallButton').disabled=conversationBlocked;
  messageInput.placeholder=conversationBlocked?"Messaging unavailable because of a block or the other member's privacy settings.":'Type a message...';
  if(conversationBlocked)showNotice("This private conversation is unavailable because of a block or the other member's privacy settings.",true);
  document.body.classList.add("show-chat");
@@ -464,8 +466,8 @@ async function openConversation(conversation){
  subscribeToMessages(conversation.id);
  subscribeToReadReceipts(conversation.id);
  subscribeToTyping(conversation.id);
- document.getElementById("voiceCallButton").disabled=conversationBlocked||!!conversation.is_group;
- document.getElementById("videoCallButton").disabled=conversationBlocked||!!conversation.is_group;
+ document.getElementById("voiceCallButton").disabled=conversationBlocked;
+ document.getElementById("videoCallButton").disabled=conversationBlocked;
  messageInput.focus();
 }
 
@@ -719,6 +721,64 @@ document.getElementById("messageForm").addEventListener("submit",async event=>{
  showNotice("Message sent.");
 });
 
+async function startGroupCall(mode){
+ if(!currentConversation?.is_group||livekitRoom)return;
+ if(!window.LivekitClient?.Room){showNotice("Group calling library did not load. Refresh and try again.",true);return;}
+ if(!navigator.mediaDevices?.getUserMedia){showNotice("Group calls require microphone/camera access on HTTPS.",true);return;}
+ try{
+  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError||!sessionData.session?.access_token)throw new Error("Please sign in again.");
+  const response=await fetch("/.netlify/functions/group-call-token",{
+   method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+sessionData.session.access_token},
+   body:JSON.stringify({conversation_id:currentConversation.id,mode})
+  });
+  const credentials=await response.json();
+  if(!response.ok)throw new Error(credentials.error||"Group call service is not configured.");
+  const {Room,RoomEvent,createLocalTracks}=window.LivekitClient;
+  const room=new Room({adaptiveStream:true,dynacast:true});
+  livekitRoom=room;activeCall={id:credentials.roomName,isGroupCall:true,mode,conversationId:currentConversation.id};
+  const grid=document.getElementById("livekitGrid");
+  document.querySelector(".call-videos").style.display="none";grid.style.display="grid";
+  document.getElementById("callTitle").textContent=mode==="video"?"Group video call":"Group voice call";
+  document.getElementById("callStatus").textContent="Joining "+currentConversation.displayTitle+"...";
+  document.getElementById("acceptCallButton").style.display="none";
+  document.getElementById("declineCallButton").style.display="none";
+  document.getElementById("hangupCallButton").style.display="inline-block";
+  document.getElementById("callModal").classList.add("open");
+  const makeTile=(identity,isLocal=false)=>{
+   let tile=grid.querySelector('[data-participant="'+CSS.escape(identity)+'"]');
+   if(tile)return tile;
+   tile=document.createElement("div");tile.className="livekit-tile";tile.dataset.participant=identity;
+   const label=document.createElement("span");label.className="livekit-name";label.textContent=isLocal?"You":identity;tile.appendChild(label);grid.appendChild(tile);return tile;
+  };
+  const attachTrack=(track,participant,isLocal=false)=>{
+   const tile=makeTile(participant.identity,isLocal);
+   const media=track.attach();
+   if(track.kind==="video"){media.autoplay=true;media.playsInline=true;media.muted=isLocal;}
+   else {media.autoplay=true;media.controls=false;media.style.display="none";}
+   tile.appendChild(media);
+  };
+  room.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>attachTrack(track,participant,false));
+  room.on(RoomEvent.TrackUnsubscribed,(track,publication,participant)=>{
+   const tile=grid.querySelector('[data-participant="'+CSS.escape(participant.identity)+'"]');
+   if(tile)track.detach().forEach(node=>node.remove());
+  });
+  room.on(RoomEvent.ParticipantDisconnected,participant=>{
+   const tile=grid.querySelector('[data-participant="'+CSS.escape(participant.identity)+'"]');if(tile)tile.remove();
+  });
+  room.on(RoomEvent.Disconnected,()=>{if(livekitRoom===room){livekitRoom=null;activeCall=null;document.getElementById("callStatus").textContent="Group call ended.";setTimeout(()=>document.getElementById("callModal").classList.remove("open"),900);}});
+  await room.connect(credentials.serverUrl,credentials.token);
+  makeTile(currentUser.id,true);
+  const tracks=await createLocalTracks({audio:true,video:mode==="video"});
+  for(const track of tracks){await room.localParticipant.publishTrack(track);attachTrack(track,room.localParticipant,true);}
+  document.getElementById("callStatus").textContent="Connected · "+(room.remoteParticipants.size+1)+" participant(s)";
+  room.on(RoomEvent.ParticipantConnected,()=>{document.getElementById("callStatus").textContent="Connected · "+(room.remoteParticipants.size+1)+" participant(s)";});
+ }catch(error){
+  showNotice("Could not join group call: "+(error.message||"Check group-call service settings."),true);
+  cleanupCall(true);
+ }
+}
+
 /* ONE-TO-ONE VOICE AND VIDEO CALLS */
 async function subscribeToCalls(conversationId){
  if(callChannels.has(conversationId)){
@@ -793,14 +853,21 @@ async function createCallPeer(mode,targetUserId){
  const localVideo=document.getElementById("localCallVideo"),remoteVideo=document.getElementById("remoteCallVideo");
  localVideo.srcObject=localCallStream;remoteVideo.srcObject=remoteCallStream;
  localVideo.style.display=mode==="video"?"block":"none";remoteVideo.style.display=mode==="video"?"block":"none";
- peerConnection=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]});
+ let iceServers=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}];
+ try{
+  const {data:sessionData}=await supabaseClient.auth.getSession();
+  const configResponse=await fetch("/.netlify/functions/rtc-config",{headers:{Authorization:"Bearer "+sessionData.session.access_token}});
+  if(configResponse.ok){const config=await configResponse.json();if(Array.isArray(config.iceServers)&&config.iceServers.length)iceServers=config.iceServers;}
+ }catch(error){console.warn("Using public STUN fallback; TURN settings unavailable.",error);}
+ peerConnection=new RTCPeerConnection({iceServers});
  localCallStream.getTracks().forEach(track=>peerConnection.addTrack(track,localCallStream));
  peerConnection.ontrack=event=>{event.streams[0].getTracks().forEach(track=>remoteCallStream.addTrack(track));};
  peerConnection.onicecandidate=event=>{if(event.candidate)sendCallSignal("ice",{candidate:event.candidate.toJSON(),to_user_id:targetUserId});};
  peerConnection.onconnectionstatechange=()=>{if(peerConnection&&["failed","disconnected"].includes(peerConnection.connectionState))document.getElementById("callStatus").textContent="Connection interrupted. Trying to reconnect...";};
 }
 async function startCall(mode){
- if(!currentConversation||currentConversation.is_group)return;
+ if(!currentConversation)return;
+ if(currentConversation.is_group){await startGroupCall(mode);return;}
  if(conversationBlocked){showNotice('Calling is unavailable because of a block or the other member\'s privacy settings.',true);return;}
  const target=(currentConversation.members||[]).find(m=>m.user_id!==currentUser.id);
  if(!target){showNotice("The other member could not be found.",true);return;}
@@ -837,6 +904,10 @@ async function acceptIncomingCall(){
  }catch(error){showNotice("Could not accept call: "+(error.message||"Check microphone/camera permissions."),true);cleanupCall(true);}
 }
 function cleanupCall(closeModal=true){
+ if(livekitRoom){livekitRoom.disconnect();livekitRoom=null;}
+ document.getElementById("livekitGrid").replaceChildren();
+ document.getElementById("livekitGrid").style.display="none";
+ document.querySelector(".call-videos").style.display="grid";
  if(peerConnection){peerConnection.ontrack=null;peerConnection.onicecandidate=null;peerConnection.close();peerConnection=null;}
  if(localCallStream){localCallStream.getTracks().forEach(track=>track.stop());localCallStream=null;}
  if(remoteCallStream){remoteCallStream.getTracks().forEach(track=>track.stop());remoteCallStream=null;}
@@ -846,7 +917,7 @@ function cleanupCall(closeModal=true){
  else setTimeout(()=>document.getElementById("callModal").classList.remove("open"),1200);
 }
 async function hangupCall(){
- if(activeCall)await sendCallSignal("end");
+ if(activeCall&&!activeCall.isGroupCall)await sendCallSignal("end");
  cleanupCall(true);
 }
 document.getElementById("voiceCallButton").addEventListener("click",()=>startCall("audio"));
