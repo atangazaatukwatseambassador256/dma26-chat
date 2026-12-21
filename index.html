@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10182b">
+  <title>DMA 26 Chat</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #0b1220;
+      color: white;
+      min-height: 100vh;
+    }
+    header {
+      padding: 20px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #111c30;
+      border-bottom: 1px solid #263650;
+    }
+    .logo { font-size: 25px; font-weight: bold; color: #48d6b5; }
+    .logo span { color: white; }
+    .hero {
+      max-width: 1000px;
+      margin: 85px auto;
+      padding: 25px;
+      text-align: center;
+    }
+    .hero h1 { font-size: clamp(38px, 7vw, 68px); margin-bottom: 20px; }
+    .hero h1 span { color: #48d6b5; }
+    .hero p {
+      max-width: 650px;
+      margin: auto;
+      color: #b7c4d8;
+      font-size: 18px;
+      line-height: 1.7;
+    }
+    .actions {
+      margin-top: 32px;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 14px 25px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .primary { background: #48d6b5; color: #071a20; }
+    .secondary { background: #1c2b43; color: white; }
+    .features {
+      max-width: 1000px;
+      margin: 0 auto 70px;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+    .feature {
+      background: #142139;
+      border: 1px solid #293c59;
+      padding: 25px;
+      border-radius: 15px;
+    }
+    .feature h3 { color: #48d6b5; margin-bottom: 12px; }
+    .feature p { color: #b7c4d8; line-height: 1.6; }
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #8292aa;
+      border-top: 1px solid #263650;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">DMA 26 <span>CHAT</span></div>
+    <div>Connect. Share. Communicate.</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Your world.<br><span>Your conversations.</span></h1>
+      <p>
+        Welcome to DMA 26 Chat — a modern communication platform
+        designed for private conversations, groups, contacts,
+        pictures, videos and status updates.
+      </p>
+      <div class="actions">
+        <button class="primary" onclick="alert('Account registration will be connected in the next stage.')">
+          Get Started
+        </button>
+        <button class="secondary" onclick="alert('Login will be connected in the next stage.')">
+          Login
+        </button>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="feature">
+        <h3>Private Messages</h3>
+        <p>Connect with people through personal conversations.</p>
+      </div>
+      <div class="feature">
+        <h3>Groups</h3>
+        <p>Create groups and communicate with several people.</p>
+      </div>
+      <div class="feature">
+        <h3>Status Updates</h3>
+        <p>Share text, pictures and videos with your audience.</p>
+      </div>
+      <div class="feature">
+        <h3>Privacy and Security</h3>
+        <p>Build your account around secure access and privacy controls.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 DMA 26 Chat. All rights reserved.
+  </footer>
+</body>
+</html>
