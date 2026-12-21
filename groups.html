@@ -1,324 +1,119 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#075e54">
 <title>Groups | DMA 26 Chat</title>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: Arial, sans-serif;
-}
-
-body {
-    background: #f0f4fa;
-    color: #172033;
-}
-
-header {
-    background: linear-gradient(120deg, #075e54, #087f8c);
-    color: white;
-    padding: 22px 7%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
-}
-
-header h1 {
-    font-size: 25px;
-}
-
-header a {
-    color: white;
-    text-decoration: none;
-    font-weight: bold;
-}
-
-.container {
-    max-width: 1000px;
-    margin: 35px auto;
-    padding: 0 18px;
-}
-
-.intro {
-    margin-bottom: 25px;
-}
-
-.intro h2 {
-    font-size: 28px;
-    margin-bottom: 8px;
-}
-
-.intro p {
-    color: #657085;
-    line-height: 1.6;
-}
-
-.search {
-    width: 100%;
-    padding: 15px;
-    border: 1px solid #d8dfeb;
-    border-radius: 12px;
-    margin: 20px 0;
-    font-size: 15px;
-    outline-color: #087f8c;
-}
-
-.create-box, .group-card {
-    background: white;
-    padding: 22px;
-    border-radius: 16px;
-    box-shadow: 0 5px 20px #1720330c;
-    margin-bottom: 20px;
-}
-
-.create-box h3 {
-    margin-bottom: 15px;
-}
-
-input, textarea {
-    width: 100%;
-    padding: 13px;
-    border: 1px solid #d8dfeb;
-    border-radius: 10px;
-    margin-bottom: 12px;
-    font-size: 15px;
-}
-
-textarea {
-    resize: vertical;
-    min-height: 75px;
-}
-
-button {
-    background: #087f8c;
-    color: white;
-    border: none;
-    padding: 12px 20px;
-    border-radius: 10px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-button:hover {
-    background: #075e54;
-}
-
-.section-title {
-    margin: 30px 0 17px;
-}
-
-.group-card {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.avatar {
-    width: 58px;
-    height: 58px;
-    border-radius: 17px;
-    background: linear-gradient(135deg, #087f8c, #23b69b);
-    color: white;
-    display: grid;
-    place-items: center;
-    font-size: 23px;
-    font-weight: bold;
-    flex-shrink: 0;
-}
-
-.group-info {
-    flex: 1;
-}
-
-.group-info h3 {
-    margin-bottom: 6px;
-}
-
-.group-info p {
-    color: #748094;
-    font-size: 14px;
-    line-height: 1.5;
-}
-
-.group-tag {
-    display: inline-block;
-    margin-top: 8px;
-    color: #087f8c;
-    font-size: 12px;
-    font-weight: bold;
-}
-
-.empty {
-    text-align: center;
-    color: #748094;
-    padding: 25px;
-}
-
-footer {
-    text-align: center;
-    color: #7a8495;
-    padding: 30px 15px;
-    font-size: 13px;
-}
-
-@media(max-width: 600px) {
-    header {
-        padding: 20px;
-    }
-
-    .intro h2 {
-        font-size: 23px;
-    }
-
-    .group-card {
-        align-items: flex-start;
-    }
-}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f0f4fa;color:#172033}
+header{background:linear-gradient(120deg,#075e54,#087f8c);color:white;padding:20px 7%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:22px}header a{color:white;text-decoration:none;font-weight:bold}
+.container{max-width:950px;margin:30px auto;padding:0 18px}.intro{margin-bottom:24px}.intro h2{font-size:27px;margin:0 0 8px}.intro p{color:#657085;line-height:1.6}
+.panel,.group-card{background:white;padding:22px;border-radius:15px;box-shadow:0 5px 20px #1720330c;margin-bottom:18px}
+.panel h3{margin:0 0 15px}input{width:100%;padding:13px;border:1px solid #d8dfeb;border-radius:10px;margin-bottom:12px;font-size:15px}
+button{background:#087f8c;color:white;border:0;padding:12px 18px;border-radius:10px;font-weight:bold;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}
+#peopleResults{display:grid;gap:8px;margin:8px 0 15px}.person{display:flex;align-items:center;gap:10px;padding:10px;background:#f5f8fa;border-radius:9px}.person span{flex:1}.person small{color:#718096}
+.selected{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 15px}.chip{background:#e3f5ef;color:#075e54;padding:7px 10px;border-radius:20px;font-size:12px}
+.group-list{display:grid;gap:12px}.group-card{display:flex;align-items:center;gap:15px;margin:0}.avatar{width:54px;height:54px;border-radius:15px;background:linear-gradient(135deg,#087f8c,#23b69b);color:white;display:grid;place-items:center;font-size:22px;font-weight:bold;flex-shrink:0}.group-info{flex:1;min-width:0}.group-info h3{margin:0 0 6px}.group-info p{color:#748094;font-size:13px}.empty{padding:25px;text-align:center;color:#748094;background:white;border-radius:12px}
+#notice{margin-top:12px;color:#087f8c;font-size:13px;min-height:18px}.error{color:#b42318!important}
+@media(max-width:550px){header{padding:18px}.group-card{align-items:flex-start;flex-wrap:wrap}.group-card button{width:100%}}
 </style>
 </head>
-
 <body>
-
-<header>
-    <h1>DMA 26 CHAT</h1>
-    <a href="chat.html">← Back to Chats</a>
-</header>
-
+<header><h1>DMA 26 CHAT · GROUPS</h1><a href="chat.html">← Back to Chats</a></header>
 <main class="container">
-
-    <section class="intro">
-        <h2>Community Groups 👥</h2>
-        <p>
-            Connect with friends, create communities and share conversations
-            with several people in one place.
-        </p>
-    </section>
-
-    <input
-        class="search"
-        type="search"
-        id="searchGroups"
-        placeholder="🔍 Search your groups..."
-        oninput="searchGroups()"
-    >
-
-    <section class="create-box">
-        <h3>＋ Create a New Group</h3>
-
-        <input
-            type="text"
-            id="groupName"
-            placeholder="Enter group name"
-            maxlength="50"
-        >
-
-        <textarea
-            id="groupDescription"
-            placeholder="What is this group about?"
-            maxlength="200"
-        ></textarea>
-
-        <button onclick="createGroup()">Create Group</button>
-        <p id="notice" style="margin-top:12px;color:#087f8c;"></p>
-    </section>
-
-    <h3 class="section-title">Your Groups</h3>
-
-    <section id="groupsList">
-
-        <article class="group-card">
-            <div class="avatar">F</div>
-            <div class="group-info">
-                <h3>Friends Circle</h3>
-                <p>A place for friends to connect and share updates.</p>
-                <span class="group-tag">DEMO GROUP</span>
-            </div>
-        </article>
-
-        <article class="group-card">
-            <div class="avatar">B</div>
-            <div class="group-info">
-                <h3>Business Network</h3>
-                <p>Ideas, opportunities and business discussions.</p>
-                <span class="group-tag">DEMO GROUP</span>
-            </div>
-        </article>
-
-        <article class="group-card">
-            <div class="avatar">L</div>
-            <div class="group-info">
-                <h3>Learning Community</h3>
-                <p>Share knowledge and learn new things together.</p>
-                <span class="group-tag">DEMO GROUP</span>
-            </div>
-        </article>
-
-    </section>
-
+<section class="intro"><h2>Your Communities 👥</h2><p>Create real group conversations, find members by nickname and open your groups in DMA 26 Chat.</p></section>
+<section class="panel">
+<h3>＋ Create a group</h3>
+<input id="groupName" maxlength="60" placeholder="Group name">
+<input id="memberSearch" type="search" placeholder="Find members by nickname to add (optional)">
+<div id="peopleResults"></div>
+<div id="selectedMembers" class="selected"></div>
+<button id="createButton" type="button">Create Group</button>
+<p id="notice" role="status"></p>
+</section>
+<h3 style="margin:28px 0 14px">Your Groups</h3>
+<section id="groupsList" class="group-list"><div class="empty">Loading your groups...</div></section>
 </main>
-
-<footer>
-    © 2026 DMA 26 Chat. Connect. Communicate. Grow.
-</footer>
-
 <script>
-function createGroup() {
-    const name = document.getElementById("groupName").value.trim();
-    const description = document.getElementById("groupDescription").value.trim();
-    const notice = document.getElementById("notice");
-
-    if (!name) {
-        notice.textContent = "Please enter a group name.";
-        return;
-    }
-
-    const card = document.createElement("article");
-    card.className = "group-card";
-
-    const avatar = document.createElement("div");
-    avatar.className = "avatar";
-    avatar.textContent = name.charAt(0).toUpperCase();
-
-    const info = document.createElement("div");
-    info.className = "group-info";
-
-    const heading = document.createElement("h3");
-    heading.textContent = name;
-
-    const paragraph = document.createElement("p");
-    paragraph.textContent = description || "A new DMA 26 Chat group.";
-
-    const tag = document.createElement("span");
-    tag.className = "group-tag";
-    tag.textContent = "LOCAL PREVIEW";
-
-    info.append(heading, paragraph, tag);
-    card.append(avatar, info);
-
-    document.getElementById("groupsList").prepend(card);
-
-    document.getElementById("groupName").value = "";
-    document.getElementById("groupDescription").value = "";
-    notice.textContent = "Group preview created on this page!";
+const SUPABASE_URL='https://yfjvqxnrohqxyghbytfn.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_zYrO-tjmnhybxD_N_E0svg_ZP5hgZuX';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let me=null,selected=new Map(),searchTimer=null;
+const $=id=>document.getElementById(id);
+function notice(message,isError=false){$('notice').textContent=message;$('notice').classList.toggle('error',isError);}
+function safeText(tag,value){const el=document.createElement(tag);el.textContent=value||'';return el;}
+async function init(){
+ const {data,error}=await db.auth.getUser();
+ if(error||!data.user){location.replace('login.html');return;}
+ me=data.user;
+ await loadGroups();
 }
-
-function searchGroups() {
-    const query = document.getElementById("searchGroups").value.toLowerCase();
-
-    document.querySelectorAll(".group-card").forEach(card => {
-        card.style.display = card.textContent.toLowerCase().includes(query)
-            ? "flex"
-            : "none";
-    });
+async function loadGroups(){
+ const list=$('groupsList');list.innerHTML='<div class="empty">Loading your groups...</div>';
+ const {data:memberships,error}=await db.from('conversation_members').select('conversation_id').eq('user_id',me.id);
+ if(error){list.textContent='Could not load groups: '+error.message;return;}
+ const ids=[...new Set((memberships||[]).map(x=>x.conversation_id))];
+ if(!ids.length){list.innerHTML='<div class="empty">You have not joined any groups yet. Create one above.</div>';return;}
+ const {data:groups,error:groupError}=await db.from('conversations').select('id,group_name,created_at').eq('is_group',true).in('id',ids).order('created_at',{ascending:false});
+ if(groupError){list.textContent='Could not load groups: '+groupError.message;return;}
+ list.innerHTML='';
+ if(!groups?.length){list.innerHTML='<div class="empty">You have not joined any groups yet. Create one above.</div>';return;}
+ for(const group of groups){
+  const card=document.createElement('article');card.className='group-card';
+  const avatar=safeText('div',(group.group_name||'G').charAt(0).toUpperCase());avatar.className='avatar';
+  const info=document.createElement('div');info.className='group-info';
+  info.append(safeText('h3',group.group_name||'Group conversation'),safeText('p','Group conversation · DMA 26 Chat'));
+  const open=document.createElement('button');open.textContent='Open Group';open.addEventListener('click',()=>location.href='chat.html?conversation='+encodeURIComponent(group.id));
+  card.append(avatar,info,open);list.appendChild(card);
+ }
 }
+function renderSelected(){
+ const box=$('selectedMembers');box.innerHTML='';
+ for(const person of selected.values()){
+  const chip=safeText('span',person.nickname+' ×');chip.className='chip';chip.title='Click to remove';
+  chip.style.cursor='pointer';chip.addEventListener('click',()=>{selected.delete(person.id);renderSelected();});
+  box.appendChild(chip);
+ }
+}
+async function searchPeople(){
+ const q=$('memberSearch').value.trim();const box=$('peopleResults');box.innerHTML='';
+ if(q.length<2)return;
+ const {data,error}=await db.from('profiles').select('id,nickname,avatar_url').ilike('nickname','%'+q+'%').neq('id',me.id).order('nickname').limit(15);
+ if(error){notice('Member search failed: '+error.message,true);return;}
+ if(!data?.length){box.appendChild(safeText('small','No matching members found.'));return;}
+ for(const person of data){
+  const row=document.createElement('div');row.className='person';
+  const name=safeText('span',person.nickname||'DMA 26 member');const state=safeText('small',selected.has(person.id)?'Selected':'');
+  const add=document.createElement('button');add.textContent=selected.has(person.id)?'Added':'Add';
+  add.disabled=selected.has(person.id);
+  add.addEventListener('click',()=>{selected.set(person.id,person);renderSelected();searchPeople();});
+  row.append(name,state,add);box.appendChild(row);
+ }
+}
+$('memberSearch').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(searchPeople,250);});
+$('createButton').addEventListener('click',async()=>{
+ const name=$('groupName').value.trim();if(!name){notice('Enter a group name first.',true);return;}
+ const button=$('createButton');button.disabled=true;button.textContent='Creating...';notice('Creating your group...');
+ let createdId=null;
+ try{
+  const {data:group,error}=await db.from('conversations').insert({is_group:true,group_name:name,created_by:me.id}).select('id').single();
+  if(error)throw error;createdId=group.id;
+  const memberIds=[me.id,...selected.keys()];
+  const rows=memberIds.map(user_id=>({conversation_id:createdId,user_id}));
+  const {error:memberError}=await db.from('conversation_members').insert(rows);
+  if(memberError)throw memberError;
+  $('groupName').value='';selected.clear();renderSelected();$('memberSearch').value='';$('peopleResults').innerHTML='';
+  notice('Group created. Opening your new group...');
+  location.href='chat.html?conversation='+encodeURIComponent(createdId);
+ }catch(error){
+  if(createdId)await db.from('conversations').delete().eq('id',createdId);
+  notice('Could not create group: '+(error.message||'Please try again.'),true);
+ }finally{button.disabled=false;button.textContent='Create Group';}
+});
+init();
 </script>
-
 </body>
 </html>
