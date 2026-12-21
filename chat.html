@@ -749,14 +749,14 @@ async function startGroupCall(mode,notifyMembers=true){
   document.getElementById("declineCallButton").style.display="none";
   document.getElementById("hangupCallButton").style.display="inline-block";
   document.getElementById("callModal").classList.add("open");
-  const makeTile=(identity,isLocal=false)=>{
+  const makeTile=(identity,isLocal=false,displayName=identity)=>{
    let tile=grid.querySelector('[data-participant="'+CSS.escape(identity)+'"]');
    if(tile)return tile;
    tile=document.createElement("div");tile.className="livekit-tile";tile.dataset.participant=identity;
-   const label=document.createElement("span");label.className="livekit-name";label.textContent=isLocal?"You":identity;tile.appendChild(label);grid.appendChild(tile);return tile;
+   const label=document.createElement("span");label.className="livekit-name";label.textContent=isLocal?"You":displayName;tile.appendChild(label);grid.appendChild(tile);return tile;
   };
   const attachTrack=(track,participant,isLocal=false)=>{
-   const tile=makeTile(participant.identity,isLocal);
+   const tile=makeTile(participant.identity,isLocal,participant.name||participant.identity);
    const media=track.attach();
    if(track.kind==="video"){media.autoplay=true;media.playsInline=true;media.muted=isLocal;}
    else {media.autoplay=true;media.controls=false;media.style.display="none";}
