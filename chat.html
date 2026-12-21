@@ -721,7 +721,12 @@ document.getElementById("messageForm").addEventListener("submit",async event=>{
 
 /* ONE-TO-ONE VOICE AND VIDEO CALLS */
 async function subscribeToCalls(conversationId){
- if(callChannels.has(conversationId))return callChannels.get(conversationId).ready;
+ if(callChannels.has(conversationId)){
+  const existing=callChannels.get(conversationId);
+  if(existing.ready)return true;
+  if(existing.subscribing)return existing.subscribing;
+  callChannels.delete(conversationId);
+ }
  const entry={channel:null,ready:false,subscribing:null};
  callChannels.set(conversationId,entry);
  entry.channel=supabaseClient.channel("dma26-call:"+conversationId,{config:{private:true,broadcast:{self:false}}});
@@ -765,7 +770,11 @@ async function subscribeToCalls(conversationId){
   });
  });
  const ready=await entry.subscribing;
- if(!ready)showNotice("Call signaling is unavailable for one of your chats. Apply the Supabase migration and retry.",true);
+ if(!ready){
+  await supabaseClient.removeChannel(entry.channel);
+  if(callChannels.get(conversationId)===entry)callChannels.delete(conversationId);
+  showNotice("Call signaling is unavailable for one of your chats. Apply the Supabase migration and retry.",true);
+ }
  return ready;
 }
 async function sendCallSignal(type,extra={},callContext=activeCall){
@@ -796,8 +805,9 @@ async function startCall(mode){
  const target=(currentConversation.members||[]).find(m=>m.user_id!==currentUser.id);
  if(!target){showNotice("The other member could not be found.",true);return;}
  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){showNotice("Calling requires a supported browser and a secure HTTPS connection.",true);return;}
- const entry=callChannels.get(currentConversation.id);
- if(!entry?.ready){showNotice("Call signaling is not ready for this chat. Reopen the page and try again.",true);return;}
+ let entry=callChannels.get(currentConversation.id);
+ if(!entry?.ready){await subscribeToCalls(currentConversation.id);entry=callChannels.get(currentConversation.id);}
+ if(!entry?.ready){showNotice("Call signaling is not ready for this chat. Try again in a moment.",true);return;}
  try{
   activeCall={id:crypto.randomUUID(),targetUserId:target.user_id,mode,incoming:false,conversationId:currentConversation.id};
   await createCallPeer(mode,target.user_id);
