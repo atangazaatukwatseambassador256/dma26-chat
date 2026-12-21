@@ -85,7 +85,12 @@ async function loadStatuses(){
  for(const status of statuses){
   const profile=byId.get(status.user_id)||{};const card=document.createElement('article');card.className='status-item';
   const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=(profile.nickname||'DM').slice(0,1).toUpperCase();
-  if(profile.avatar_url){const img=document.createElement('img');img.src=profile.avatar_url;img.alt='';avatar.textContent='';avatar.appendChild(img);}
+  if(profile.avatar_url){
+   const marker='/storage/v1/object/public/profile-pictures/',signedMarker='/storage/v1/object/sign/profile-pictures/';
+   const path=profile.avatar_url.includes(marker)?decodeURIComponent(profile.avatar_url.split(marker).pop().split('?')[0]):profile.avatar_url.includes(signedMarker)?decodeURIComponent(profile.avatar_url.split(signedMarker).pop().split('?')[0]):profile.avatar_url;
+   const {data:photoData,error:photoError}=await db.storage.from('profile-pictures').createSignedUrl(path,3600);
+   if(!photoError&&photoData?.signedUrl){const img=document.createElement('img');img.src=photoData.signedUrl;img.alt='';avatar.textContent='';avatar.appendChild(img);}
+  }
   const info=document.createElement('div');info.className='status-info';info.appendChild(node('strong',profile.nickname||(status.user_id===me.id?'My Status':'DMA 26 member')));
   const age=Math.max(1,Math.round((Date.now()-new Date(status.created_at).getTime())/60000));
   info.appendChild(node('small',age<60?age+' min ago':Math.round(age/60)+' hr ago'));
