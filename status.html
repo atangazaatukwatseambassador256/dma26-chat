@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DMA 26 Chat | Status</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#091321;color:white;min-height:100vh}
+header{background:#13243a;padding:20px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #293d57}
+.logo{font-size:23px;font-weight:bold;color:#48d6b5}
+.logo span{color:white}
+header a{color:#48d6b5;text-decoration:none}
+.container{max-width:850px;margin:35px auto;padding:20px}
+h1{margin-bottom:10px}
+.subtitle{color:#aabbd0;line-height:1.6;margin-bottom:25px}
+.card{background:#13243a;border:1px solid #293d57;border-radius:16px;padding:22px;margin-bottom:22px}
+.card h2{font-size:18px;margin-bottom:18px;color:#48d6b5}
+textarea,input,select{width:100%;padding:13px;background:#091728;border:1px solid #354d69;border-radius:9px;color:white;font-size:14px;outline:none}
+textarea{min-height:100px;resize:vertical}
+.field{margin-bottom:16px}
+label{display:block;margin-bottom:8px;font-size:14px}
+button{padding:13px 19px;border:0;border-radius:9px;background:#48d6b5;color:#071a20;font-weight:bold;cursor:pointer}
+button:hover{background:#6ae7cb}
+.upload{display:block;padding:18px;border:1px dashed #48d6b5;border-radius:10px;text-align:center;color:#aabbd0;cursor:pointer}
+.upload input{display:none}
+.preview{margin-top:15px;max-width:100%;max-height:300px;border-radius:10px;display:none}
+.status-list{display:grid;gap:12px}
+.status-item{background:#0c1a2c;padding:16px;border-radius:12px;display:flex;align-items:center;gap:13px}
+.avatar{width:48px;height:48px;background:linear-gradient(135deg,#48d6b5,#3479c9);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#071a20;font-weight:bold}
+.status-info{flex:1}
+.status-info small{display:block;color:#9eafc4;margin-top:5px}
+.status-item button{padding:9px 13px}
+#notice{margin-top:15px;color:#48d6b5;font-size:13px}
+footer{text-align:center;padding:25px;color:#8292aa}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">DMA 26 <span>CHAT</span></div>
+<a href="chat.html">← Back to Chats</a>
+</header>
+
+<main class="container">
+<h1>Status Updates</h1>
+<p class="subtitle">Share moments, pictures, videos and music with your audience.</p>
+
+<section class="card">
+<h2>Create a status</h2>
+
+<form id="statusForm">
+<div class="field">
+<label for="statusText">Write something</label>
+<textarea id="statusText" placeholder="What's happening?"></textarea>
+</div>
+
+<div class="field">
+<label>Choose a picture, video or music file</label>
+<label class="upload">
+＋ Select media from your device
+<input id="media" type="file" accept="image/*,video/*,audio/*">
+</label>
+<img id="preview" class="preview" alt="Selected media preview">
+<p id="fileInfo" style="color:#9eafc4;margin-top:9px;font-size:12px"></p>
+</div>
+
+<div class="field">
+<label for="audience">Who can see your status?</label>
+<select id="audience">
+<option>My contacts</option>
+<option>Selected contacts</option>
+<option>Everyone</option>
+<option>Only me</option>
+</select>
+</div>
+
+<button type="submit">Share Status</button>
+<p id="notice"></p>
+</form>
+</section>
+
+<section class="card">
+<h2>Recent status updates</h2>
+<div class="status-list" id="statusList">
+<div class="status-item">
+<div class="avatar">AM</div>
+<div class="status-info">
+<strong>Alex Morgan</strong>
+<small>Enjoying my day!</small>
+</div>
+<button type="button">View</button>
+</div>
+
+<div class="status-item">
+<div class="avatar">SJ</div>
+<div class="status-info">
+<strong>Sarah James</strong>
+<small>New moments, new memories.</small>
+</div>
+<button type="button">View</button>
+</div>
+</div>
+</section>
+</main>
+
+<footer>© 2026 DMA 26 Chat</footer>
+
+<script>
+const media=document.getElementById("media");
+const preview=document.getElementById("preview");
+const fileInfo=document.getElementById("fileInfo");
+
+media.addEventListener("change",function(){
+ const file=this.files[0];
+ if(!file)return;
+
+ fileInfo.textContent="Selected: "+file.name;
+ preview.style.display="none";
+ preview.removeAttribute("src");
+
+ if(file.type.startsWith("image/")){
+  preview.src=URL.createObjectURL(file);
+  preview.style.display="block";
+ }
+});
+
+document.getElementById("statusForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ const text=document.getElementById("statusText").value.trim();
+ const file=media.files[0];
+
+ if(!text&&!file){
+  document.getElementById("notice").textContent="Please write something or select a media file.";
+  return;
+ }
+
+ const item=document.createElement("div");
+ item.className="status-item";
+
+ const avatar=document.createElement("div");
+ avatar.className="avatar";
+ avatar.textContent="ME";
+
+ const info=document.createElement("div");
+ info.className="status-info";
+
+ const name=document.createElement("strong");
+ name.textContent="My Status";
+
+ const description=document.createElement("small");
+ description.textContent=text || file.name;
+
+ info.append(name,description);
+ item.append(avatar,info);
+
+ document.getElementById("statusList").prepend(item);
+ document.getElementById("notice").textContent="Status preview added on this device. Publishing to other users will be connected later.";
+
+ this.reset();
+ preview.style.display="none";
+ fileInfo.textContent="";
+});
+</script>
+</body>
+</html>
