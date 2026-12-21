@@ -366,3 +366,104 @@ grant execute on function public.dma26_group_admin_action(uuid, uuid, text) to a
 grant execute on function public.dma26_rename_group(uuid, text) to authenticated;
 grant execute on function public.dma26_leave_group(uuid) to authenticated;
 grant execute on function public.dma26_delete_group(uuid) to authenticated;
+
+
+-- User blocking for direct conversations.
+create table if not exists public.user_blocks (
+  blocker_id uuid not null references auth.users(id) on delete cascade,
+  blocked_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (blocker_id, blocked_id),
+  constraint user_blocks_no_self check (blocker_id <> blocked_id)
+);
+create index if not exists user_blocks_blocked_id_idx on public.user_blocks(blocked_id);
+alter table public.user_blocks enable row level security;
+drop policy if exists "Users can view blocks they created" on public.user_blocks;
+create policy "Users can view blocks they created"
+on public.user_blocks for select to authenticated
+using (blocker_id = auth.uid());
+drop policy if exists "Users can create their own blocks" on public.user_blocks;
+create policy "Users can create their own blocks"
+on public.user_blocks for insert to authenticated
+with check (blocker_id = auth.uid() and blocker_id <> blocked_id);
+drop policy if exists "Users can remove their own blocks" on public.user_blocks;
+create policy "Users can remove their own blocks"
+on public.user_blocks for delete to authenticated
+using (blocker_id = auth.uid());
+
+create or replace function public.dma26_block_user(target_user uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then raise exception 'You must be signed in.'; end if;
+  if target_user is null or target_user = auth.uid() then
+    raise exception 'You cannot block this account.';
+  end if;
+  insert into public.user_blocks(blocker_id, blocked_id)
+  values (auth.uid(), target_user)
+  on conflict do nothing;
+end;
+$$;
+
+create or replace function public.dma26_unblock_user(target_user uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then raise exception 'You must be signed in.'; end if;
+  delete from public.user_blocks
+  where blocker_id = auth.uid() and blocked_id = target_user;
+end;
+$$;
+
+create or replace function public.dma26_conversation_has_block(
+  target_conversation uuid,
+  actor uuid
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.conversation_members cm
+    where cm.conversation_id = target_conversation
+      and cm.user_id <> actor
+      and exists (
+        select 1 from public.user_blocks b
+        where (b.blocker_id = actor and b.blocked_id = cm.user_id)
+           or (b.blocker_id = cm.user_id and b.blocked_id = actor)
+      )
+  );
+$$;
+
+revoke all on function public.dma26_block_user(uuid) from public;
+revoke all on function public.dma26_unblock_user(uuid) from public;
+revoke all on function public.dma26_conversation_has_block(uuid, uuid) from public;
+grant execute on function public.dma26_block_user(uuid) to authenticated;
+grant execute on function public.dma26_unblock_user(uuid) to authenticated;
+grant execute on function public.dma26_conversation_has_block(uuid, uuid) to authenticated;
+
+-- A restrictive INSERT policy adds a block check alongside the existing
+-- message-membership policy without weakening its current authorization.
+drop policy if exists "DMA26 prevent blocked direct messages" on public.messages;
+create policy "DMA26 prevent blocked direct messages"
+on public.messages as restrictive
+for insert to authenticated
+with check (
+  sender_id = auth.uid()
+  and (
+    exists (
+      select 1 from public.conversations c
+      where c.id = conversation_id and c.is_group = true
+    )
+    or not public.dma26_conversation_has_block(conversation_id, auth.uid())
+  )
+);
