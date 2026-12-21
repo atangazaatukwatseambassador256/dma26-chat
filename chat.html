@@ -196,7 +196,7 @@ let typingSubscription=null;
 let typingTimeout=null;
 let typingUsers=new Set();
 let readReceipts=new Map();
-let callChannel=null,peerConnection=null,localCallStream=null,remoteCallStream=null,activeCall=null,pendingIncomingCall=null,pendingIceCandidates=[];
+let callChannel=null,callChannelReady=false,peerConnection=null,localCallStream=null,remoteCallStream=null,activeCall=null,pendingIncomingCall=null,pendingIceCandidates=[];
 let onlineChannel=null;
 let onlineUsers=new Set();
 let conversations=[];
@@ -419,7 +419,7 @@ async function openConversation(conversation){
  if(readSubscription){await supabaseClient.removeChannel(readSubscription);readSubscription=null;}
  if(typingSubscription){await supabaseClient.removeChannel(typingSubscription);typingSubscription=null;}
  if(peerConnection&&activeCall)await hangupCall();
- if(callChannel){await supabaseClient.removeChannel(callChannel);callChannel=null;}
+ if(callChannel){await supabaseClient.removeChannel(callChannel);callChannel=null;callChannelReady=false;}
  currentConversation=conversation;
  renderConversationList();
  document.getElementById("chatName").textContent=conversation.displayTitle;
@@ -696,6 +696,7 @@ document.getElementById("messageForm").addEventListener("submit",async event=>{
 
 /* ONE-TO-ONE VOICE AND VIDEO CALLS */
 async function subscribeToCalls(conversationId){
+ callChannelReady=false;
  callChannel=supabaseClient.channel("dma26-call:"+conversationId,{config:{private:true,broadcast:{self:false}}});
  callChannel.on("broadcast",{event:"signal"},async({payload})=>{
   if(!payload||payload.to_user_id!==currentUser?.id)return;
@@ -731,6 +732,7 @@ async function subscribeToCalls(conversationId){
    else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")finish(false);
   });
  });
+ callChannelReady=ready;
  if(!ready)showNotice("Call signaling is unavailable. Apply the Supabase migration and try again.",true);
 }
 async function sendCallSignal(type,extra={}){
@@ -758,7 +760,7 @@ async function startCall(mode){
  const target=(currentConversation.members||[]).find(m=>m.user_id!==currentUser.id);
  if(!target){showNotice("The other member could not be found.",true);return;}
  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){showNotice("Calling requires a supported browser and a secure HTTPS connection.",true);return;}
- if(!callChannel){showNotice("Call channel is not ready yet. Try again in a moment.",true);return;}
+ if(!callChannel||!callChannelReady){showNotice("Call channel is not ready. Apply the Supabase migration and reopen this chat.",true);return;}
  try{
   activeCall={id:crypto.randomUUID(),targetUserId:target.user_id,mode,incoming:false};
   await createCallPeer(mode,target.user_id);
