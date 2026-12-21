@@ -205,10 +205,24 @@ async function searchPeople() {
         }catch(error){alert('Could not update block settings: '+error.message);}
         finally{blockButton.disabled=false;}
       });
+      const reportButton=document.createElement('button');
+      reportButton.textContent='Report';
+      reportButton.style.background='#d8e2e5';
+      reportButton.style.color='#17323a';
+      reportButton.addEventListener('click',async()=>{
+        const reason=prompt('Why are you reporting this account? (Spam, harassment, impersonation, scam, or other)');
+        if(!reason||!reason.trim())return;
+        const detailsText=prompt('Add details (optional). Do not include passwords or private financial information.')||'';
+        reportButton.disabled=true;reportButton.textContent='Sending...';
+        const {error}=await supabaseClient.rpc('dma26_report_user',{target_user:person.id,report_reason:reason.trim(),report_details:detailsText.trim()||null});
+        if(error){alert('Could not submit report: '+error.message);reportButton.disabled=false;reportButton.textContent='Report';return;}
+        reportButton.textContent='Reported';
+      });
       card.appendChild(avatar);
       card.appendChild(details);
       card.appendChild(addButton);
       card.appendChild(blockButton);
+      card.appendChild(reportButton);
       results.appendChild(card);
     }
 
