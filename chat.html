@@ -50,6 +50,12 @@ button,input{font:inherit}button{cursor:pointer}
 .received{background:white;align-self:flex-start;border-top-left-radius:2px}
 .sent{background:#d9fdd3;align-self:flex-end;border-top-right-radius:2px}
 .message-time{display:flex;justify-content:flex-end;align-items:center;gap:5px;font-size:10px;color:#667781;margin-top:5px}
+.message-media{display:block;max-width:100%;max-height:340px;border-radius:7px;margin-top:3px}
+.message video{width:100%;max-width:420px;background:#111}
+.file-link{display:flex;align-items:center;gap:10px;padding:12px;background:#ffffff80;border-radius:8px;color:#075e54;text-decoration:none;min-width:180px;overflow-wrap:anywhere}
+.file-icon{font-size:26px}
+.file-name{font-size:13px;font-weight:bold;overflow-wrap:anywhere}
+.media-loading{font-size:12px;color:#667781;padding:10px}
 .empty{margin:auto;text-align:center;color:#667781;padding:25px;line-height:1.7;font-size:14px}
 .empty h2{color:var(--green);margin-bottom:10px;font-size:21px}
 .composer{padding:12px 18px;background:#f0f2f5;display:flex;gap:10px;align-items:center}
@@ -69,6 +75,8 @@ button,input{font:inherit}button{cursor:pointer}
 .setting-row{padding:14px 0;border-bottom:1px solid #eee;font-size:14px}
 .setting-row small{display:block;color:#667781;margin-top:5px;font-size:11px}
 .modal-action{padding:11px 15px;background:var(--green);color:white;border:0;border-radius:7px;margin-top:12px}
+.upload-progress{font-size:12px;color:#075e54;text-align:center;padding:5px;min-height:20px}
+#fileInput{display:none}
 @media(max-width:700px){
  .sidebar{width:100%;min-width:0;border:0}.chat{display:none}
  body.show-chat .sidebar{display:none}body.show-chat .chat{display:flex;width:100%}
@@ -125,15 +133,17 @@ button,input{font:inherit}button{cursor:pointer}
   </div>
  </header>
  <div id="notice" role="status"></div>
+ <div class="upload-progress" id="uploadProgress"></div>
  <section class="messages" id="messages">
   <div class="empty"><h2>Welcome to DMA 26 Chat</h2>Your place to connect, communicate and share.<br>Select a conversation to start messaging.</div>
  </section>
  <form class="composer" id="messageForm">
   <button type="button" class="composer-action" title="Emoji" id="emojiButton">☺</button>
   <input id="messageInput" placeholder="Select a chat first..." autocomplete="off" disabled>
-  <button type="button" class="composer-action" title="Attachments" id="attachmentButton">＋</button>
+  <button type="button" class="composer-action" title="Photos, videos and documents" id="attachmentButton">＋</button>
   <button class="send" id="sendButton" type="submit" disabled>➤</button>
  </form>
+ <input type="file" id="fileInput" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv">
 </main>
 </div>
 
@@ -174,6 +184,8 @@ const messagesElement=document.getElementById("messages");
 const messageInput=document.getElementById("messageInput");
 const sendButton=document.getElementById("sendButton");
 const notice=document.getElementById("notice");
+const fileInput=document.getElementById("fileInput");
+const uploadProgress=document.getElementById("uploadProgress");
 
 function showNotice(text,isError=false){
  notice.textContent=text;
@@ -206,11 +218,9 @@ function isPinned(id){return getStored("dma26_pinned").includes(id);}
 async function startOnlinePresence(){
  if(!currentUser)return;
  if(onlineChannel)await supabaseClient.removeChannel(onlineChannel);
-
  onlineChannel=supabaseClient.channel("dma26-online-users",{
   config:{presence:{key:currentUser.id}}
  });
-
  onlineChannel
  .on("presence",{event:"sync"},()=>{
   const state=onlineChannel.presenceState();
@@ -230,7 +240,6 @@ async function startOnlinePresence(){
   }
  });
 }
-
 function updateChatOnlineStatus(){
  if(!currentConversation||currentConversation.is_group)return;
  const other=(currentConversation.members||[])
@@ -240,8 +249,6 @@ function updateChatOnlineStatus(){
  document.getElementById("chatStatus").textContent=online?"● Online":"Offline";
  document.getElementById("chatStatus").style.color=online?"#128c7e":"#667781";
 }
-
-/* Save last-seen when the user leaves the page or hides it. */
 async function updateLastSeen(){
  if(!currentUser)return;
  await supabaseClient.from("profiles")
@@ -258,23 +265,19 @@ async function loadAccount(){
  const {data,error}=await supabaseClient.auth.getUser();
  if(error||!data.user){window.location.replace("login.html");return;}
  currentUser=data.user;
-
  startOnlinePresence();
 
  const {data:profile,error:profileError}=await supabaseClient
   .from("profiles").select("nickname,avatar_url")
   .eq("id",currentUser.id).maybeSingle();
-
  if(profileError)showNotice(profileError.message,true);
  const nickname=profile?.nickname||currentUser.user_metadata?.nickname||"DMA 26 User";
-
  document.getElementById("myNickname").textContent=nickname;
  document.getElementById("profileName").textContent=nickname;
  setAvatar(document.getElementById("myAvatar"),nickname,profile?.avatar_url);
  setAvatar(document.getElementById("profileAvatar"),nickname,profile?.avatar_url);
 
  await loadConversations();
-
  const requestedId=new URLSearchParams(location.search).get("conversation");
  if(requestedId){
   const target=conversations.find(c=>c.id===requestedId);
@@ -289,23 +292,19 @@ async function getMembers(conversationId){
  if(error)throw error;
  return data||[];
 }
-
 async function loadConversations(){
  contactsElement.innerHTML='<div class="empty-list">Loading chats...</div>';
  const {data:memberships,error}=await supabaseClient
   .from("conversation_members").select("conversation_id")
   .eq("user_id",currentUser.id);
-
  if(error){contactsElement.textContent="Could not load chats: "+error.message;return;}
  const ids=[...new Set((memberships||[]).map(x=>x.conversation_id))];
-
  if(!ids.length){conversations=[];renderConversationList();return;}
 
  const {data:rows,error:conversationError}=await supabaseClient
   .from("conversations")
   .select("id,is_group,group_name,created_by,created_at")
   .in("id",ids).order("created_at",{ascending:false});
-
  if(conversationError){contactsElement.textContent="Could not load chats: "+conversationError.message;return;}
 
  conversations=rows||[];
@@ -342,7 +341,6 @@ function renderConversationList(){
  });
  const query=document.getElementById("search").value.toLowerCase();
  if(query)list=list.filter(c=>(c.displayTitle||"").toLowerCase().includes(query));
-
  document.getElementById("listHeading").textContent=
   activeTab==="starred"?"STARRED CONVERSATIONS":
   activeTab==="pinned"?"PINNED CONVERSATIONS":"YOUR CONVERSATIONS";
@@ -351,17 +349,14 @@ function renderConversationList(){
   contactsElement.innerHTML='<div class="empty-list">Nothing here yet.<br>Start a conversation or choose another section.</div>';
   return;
  }
-
  for(const conversation of list){
   const contact=document.createElement("div");
   contact.className="contact";
   contact.dataset.conversationId=conversation.id;
   if(currentConversation?.id===conversation.id)contact.classList.add("active");
-
   const avatar=document.createElement("div");
   avatar.className="avatar";
   setAvatar(avatar,conversation.displayTitle,conversation.avatarUrl);
-
   const other=(conversation.members||[]).find(m=>m.user_id!==currentUser.id);
   const online=!conversation.is_group&&other&&onlineUsers.has(other.user_id);
   if(online){
@@ -369,7 +364,6 @@ function renderConversationList(){
    dot.className="online-dot";
    avatar.appendChild(dot);
   }
-
   const info=document.createElement("div");
   info.className="contact-info";
   const title=document.createElement("strong");
@@ -378,7 +372,6 @@ function renderConversationList(){
   subtitle.textContent=conversation.is_group?conversation.displaySubtitle:(online?"● Online":"Offline");
   if(online)subtitle.style.color="#128c7e";
   info.append(title,subtitle);
-
   const extra=document.createElement("div");
   extra.className="contact-extra";
   if(isPinned(conversation.id)){
@@ -398,15 +391,12 @@ async function openConversation(conversation){
  renderConversationList();
  document.getElementById("chatName").textContent=conversation.displayTitle;
  setAvatar(document.getElementById("chatAvatar"),conversation.displayTitle,conversation.avatarUrl);
- document.getElementById("chatStatus").textContent=
-  conversation.is_group?"Group conversation":"Private conversation";
+ document.getElementById("chatStatus").textContent=conversation.is_group?"Group conversation":"Private conversation";
  updateChatOnlineStatus();
-
  document.getElementById("starConversationButton").textContent=isStarred(conversation.id)?"★":"☆";
  messageInput.disabled=false;sendButton.disabled=false;
  messageInput.placeholder="Type a message...";
  document.body.classList.add("show-chat");
-
  if(messageSubscription){
   await supabaseClient.removeChannel(messageSubscription);
   messageSubscription=null;
@@ -419,18 +409,83 @@ async function openConversation(conversation){
 function formatTime(value){
  return new Date(value).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
 }
-function renderMessage(message){
+
+/* CREATE A SIGNED LINK FOR PRIVATE CHAT MEDIA */
+async function getMediaUrl(path){
+ const {data,error}=await supabaseClient.storage
+  .from("chat-media").createSignedUrl(path,3600);
+ if(error)throw error;
+ return data.signedUrl;
+}
+
+/* DISPLAY TEXT, IMAGES, VIDEOS AND DOCUMENTS */
+async function renderMessage(message){
  const element=document.createElement("div");
  element.className="message "+(message.sender_id===currentUser.id?"sent":"received");
  element.dataset.messageId=message.id;
+
  const content=document.createElement("div");
- content.textContent=message.content||"";
+ element.appendChild(content);
  const time=document.createElement("div");
  time.className="message-time";
  time.textContent=formatTime(message.created_at);
- element.append(content,time);
+ element.appendChild(time);
  messagesElement.appendChild(element);
+
+ const type=message.message_type||"text";
+ if(type==="text"){
+  content.textContent=message.content||"";
+  return;
+ }
+
+ content.className="media-loading";
+ content.textContent="Loading shared file...";
+
+ try{
+  const url=await getMediaUrl(message.content);
+  if(!element.isConnected)return;
+  content.className="";
+  content.textContent="";
+
+  const fileName=decodeURIComponent((message.content||"").split("/").pop()||"Shared file");
+
+  if(type==="image"){
+   const image=document.createElement("img");
+   image.src=url;
+   image.alt=fileName;
+   image.className="message-media";
+   image.loading="lazy";
+   content.appendChild(image);
+  }else if(type==="video"){
+   const video=document.createElement("video");
+   video.src=url;
+   video.controls=true;
+   video.preload="metadata";
+   video.className="message-media";
+   content.appendChild(video);
+  }else if(type==="document"){
+   const link=document.createElement("a");
+   link.href=url;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   link.className="file-link";
+   const icon=document.createElement("span");
+   icon.className="file-icon";
+   icon.textContent="📄";
+   const name=document.createElement("span");
+   name.className="file-name";
+   name.textContent=fileName;
+   link.append(icon,name);
+   content.appendChild(link);
+  }else{
+   content.textContent="Unsupported attachment type.";
+  }
+ }catch(error){
+  content.className="media-loading";
+  content.textContent="Unable to load this attachment. "+(error.message||"");
+ }
 }
+
 async function loadMessages(conversationId){
  messagesElement.innerHTML='<div class="empty">Loading messages...</div>';
  const {data,error}=await supabaseClient.from("messages")
@@ -443,7 +498,7 @@ async function loadMessages(conversationId){
   messagesElement.innerHTML='<div class="empty"><h2>Say hello!</h2>No messages yet. Send the first message.</div>';
   return;
  }
- data.forEach(renderMessage);
+ data.forEach(message=>renderMessage(message));
  scrollMessages();
 }
 function subscribeToMessages(conversationId){
@@ -486,6 +541,89 @@ document.getElementById("messageForm").addEventListener("submit",async event=>{
  showNotice("Message sent.");
 });
 
+/* ATTACHMENT UPLOAD */
+document.getElementById("attachmentButton").addEventListener("click",()=>{
+ if(!currentConversation){
+  showNotice("Open a conversation before sharing a file.",true);
+  return;
+ }
+ fileInput.click();
+});
+
+fileInput.addEventListener("change",async()=>{
+ const file=fileInput.files?.[0];
+ if(!file)return;
+ if(!currentConversation||!currentUser){
+  showNotice("Select a conversation first.",true);
+  fileInput.value="";
+  return;
+ }
+
+ const isImage=file.type.startsWith("image/");
+ const isVideo=file.type.startsWith("video/");
+ const isDocument=!isImage&&!isVideo;
+
+ if(!isImage&&!isVideo&&!isDocument){
+  showNotice("This file type is not supported.",true);
+  fileInput.value="";
+  return;
+ }
+
+ const maxSize=isVideo?50*1024*1024:20*1024*1024;
+ if(file.size>maxSize){
+  showNotice(isVideo?"Videos must be 50 MB or smaller.":"Images and documents must be 20 MB or smaller.",true);
+  fileInput.value="";
+  return;
+ }
+
+ const messageType=isImage?"image":isVideo?"video":"document";
+ const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const storagePath=currentConversation.id+"/"+currentUser.id+"/"+Date.now()+"-"+safeName;
+
+ const button=document.getElementById("attachmentButton");
+ button.disabled=true;
+ uploadProgress.textContent="Uploading "+file.name+"...";
+
+ try{
+  const {error:uploadError}=await supabaseClient.storage
+   .from("chat-media")
+   .upload(storagePath,file,{
+    contentType:file.type||"application/octet-stream",
+    upsert:false
+   });
+
+  if(uploadError)throw uploadError;
+
+  const {data,error:messageError}=await supabaseClient.from("messages").insert({
+   conversation_id:currentConversation.id,
+   sender_id:currentUser.id,
+   content:storagePath,
+   message_type:messageType
+  }).select("id,conversation_id,sender_id,content,message_type,created_at").single();
+
+  if(messageError){
+   await supabaseClient.storage.from("chat-media").remove([storagePath]);
+   throw messageError;
+  }
+
+  if(data&&!messagesElement.querySelector('[data-message-id="'+data.id+'"]')){
+   if(messagesElement.querySelector(".empty"))messagesElement.innerHTML="";
+   await renderMessage(data);
+   scrollMessages();
+  }
+  showNotice("File shared successfully.");
+  uploadProgress.textContent="";
+ }catch(error){
+  console.error("Attachment upload error:",error);
+  showNotice("File sharing failed: "+(error.message||"Please try again."),true);
+  uploadProgress.textContent="";
+ }finally{
+  button.disabled=false;
+  fileInput.value="";
+ }
+});
+
+/* SEARCH, NAVIGATION AND CHAT CONTROLS */
 document.getElementById("search").addEventListener("input",renderConversationList);
 document.querySelectorAll(".nav-button").forEach(button=>{
  button.addEventListener("click",()=>{
@@ -494,7 +632,6 @@ document.querySelectorAll(".nav-button").forEach(button=>{
   button.classList.add("active");renderConversationList();
  });
 });
-
 document.getElementById("starConversationButton").addEventListener("click",()=>{
  if(!currentConversation)return;
  const enabled=!isStarred(currentConversation.id);
@@ -547,9 +684,6 @@ document.getElementById("moreChatButton").addEventListener("click",()=>{
 document.getElementById("emojiButton").addEventListener("click",()=>{
  const emoji=prompt("Enter an emoji to add:","😊");
  if(emoji){messageInput.value+=emoji;messageInput.focus();}
-});
-document.getElementById("attachmentButton").addEventListener("click",()=>{
- showNotice("Media sharing is the next feature we will connect.");
 });
 document.getElementById("logoutButton").addEventListener("click",async()=>{
  await updateLastSeen();
