@@ -725,7 +725,8 @@ async function subscribeToCalls(conversationId){
  callChannel.on("broadcast",{event:"signal"},async({payload})=>{
   if(!payload||payload.to_user_id!==currentUser?.id)return;
   if(payload.type==="offer"){
-   if(conversationBlocked||userPreferences.whoCanMessage==='Nobody'){
+   const {data:canReceive,error:receiveError}=await supabaseClient.rpc("dma26_can_receive_direct_call",{sender_user:payload.from_user_id});
+   if(conversationBlocked||receiveError||!canReceive){
     activeCall={id:payload.call_id,targetUserId:payload.from_user_id,mode:payload.mode||"audio",incoming:true};
     await sendCallSignal("reject",{call_id:payload.call_id,to_user_id:payload.from_user_id});
     cleanupCall(true);return;
