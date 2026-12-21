@@ -41,11 +41,11 @@ button{border:0;background:#087f72;color:white;padding:12px 17px;border-radius:9
 const SUPABASE_URL='https://yfjvqxnrohqxyghbytfn.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_zYrO-tjmnhybxD_N_E0svg_ZP5hgZuX';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let me=null,selectedFile=null,previewUrl=null;
+let me=null,selectedFile=null,previewUrl=null,statusChannel=null;
 const $=id=>document.getElementById(id);
 function say(message,error=false){$('notice').textContent=message;$('notice').classList.toggle('error',error);}
 function node(tag,value){const e=document.createElement(tag);e.textContent=value||'';return e;}
-async function init(){const {data,error}=await db.auth.getUser();if(error||!data.user){location.replace('login.html');return;}me=data.user;await loadStatuses();}
+async function init(){const {data,error}=await db.auth.getUser();if(error||!data.user){location.replace('login.html');return;}me=data.user;await loadStatuses();statusChannel=db.channel("dma26-status-feed").on("postgres_changes",{event:"INSERT",schema:"public",table:"statuses"},()=>loadStatuses()).subscribe();}
 $('media').addEventListener('change',()=>{
  selectedFile=$('media').files?.[0]||null;$('previewWrap').innerHTML='';$('fileInfo').textContent=selectedFile?'Selected: '+selectedFile.name:'';
  if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;if(!selectedFile)return;
