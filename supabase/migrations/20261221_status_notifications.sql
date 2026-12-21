@@ -520,6 +520,14 @@ create trigger dma26_group_creator_admin_member
 after insert on public.conversation_members
 for each row execute function public.dma26_make_group_creator_admin();
 
+insert into public.group_admins(conversation_id, user_id)
+select c.id, c.created_by
+from public.conversations c
+join public.conversation_members cm
+  on cm.conversation_id = c.id and cm.user_id = c.created_by
+where c.is_group = true and c.created_by is not null
+on conflict do nothing;
+
 -- User reports are private to the reporting account and can be reviewed by
 -- project operators through the Supabase dashboard, never by ordinary users.
 create table if not exists public.user_reports (
