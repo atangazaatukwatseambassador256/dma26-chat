@@ -537,7 +537,7 @@ language plpgsql
 stable
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if auth.uid() is null or not exists (
     select 1 from public.conversation_members cm
@@ -549,7 +549,8 @@ begin
     select ga.user_id from public.group_admins ga
     where ga.conversation_id = target_conversation;
 end;
-$;
+$$;
+
 revoke all on function public.dma26_get_group_admins(uuid) from public;
 grant execute on function public.dma26_get_group_admins(uuid) to authenticated;
 
