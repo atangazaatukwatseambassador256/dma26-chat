@@ -22,7 +22,7 @@ export default async function sendPendingPushNotifications() {
   const headers = { apikey: serviceKey, Authorization: "Bearer " + serviceKey };
   try {
     const pendingQuery = new URLSearchParams({
-      select: "id,user_id,conversation_id",
+      select: "id,user_id,conversation_id,body",
       push_sent_at: "is.null",
       order: "created_at.asc",
       limit: "100"
@@ -46,7 +46,7 @@ export default async function sendPendingPushNotifications() {
             title: "DMA 26 Chat",
             body: "You have a new message.",
             url: item.conversation_id
-              ? "/chat.html?conversation=" + encodeURIComponent(item.conversation_id)
+              ? "/chat.html?conversation=" + encodeURIComponent(item.conversation_id) + (item.body?.includes("video group call") ? "&joinCall=video" : item.body?.includes("group call") ? "&joinCall=audio" : "")
               : "/notifications.html"
           }), { TTL: 3600 });
           delivered++;
