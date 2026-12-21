@@ -575,3 +575,40 @@ $$;
 
 revoke all on function public.dma26_report_user(uuid, text, text) from public;
 grant execute on function public.dma26_report_user(uuid, text, text) to authenticated;
+
+
+create or replace function public.dma26_can_receive_direct_call(sender_user uuid)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  preference_rule text;
+begin
+  if auth.uid() is null or sender_user is null or sender_user = auth.uid() then
+    return false;
+  end if;
+  if exists (
+    select 1 from public.user_blocks b
+    where (b.blocker_id = auth.uid() and b.blocked_id = sender_user)
+       or (b.blocker_id = sender_user and b.blocked_id = auth.uid())
+  ) then
+    return false;
+  end if;
+  select lower(coalesce(up.preferences ->> 'whoCanMessage','everyone'))
+    into preference_rule
+  from public.user_preferences up
+  where up.user_id = auth.uid();
+  preference_rule := coalesce(preference_rule,'everyone');
+  if preference_rule = 'nobody' then return false; end if;
+  if preference_rule = 'my contacts'
+     and not public.dma26_users_are_contacts(auth.uid(),sender_user) then
+    return false;
+  end if;
+  return true;
+end;
+$$;
+revoke all on function public.dma26_can_receive_direct_call(uuid) from public;
+grant execute on function public.dma26_can_receive_direct_call(uuid) to authenticated;
