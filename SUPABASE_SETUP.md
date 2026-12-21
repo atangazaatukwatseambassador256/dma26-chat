@@ -10,7 +10,7 @@ The new status, notification, preference and private call-signaling features req
 2. Open the file `supabase/migrations/20261221_status_notifications.sql` in this repository.
 3. Copy the complete SQL file into a new SQL Editor query and run it once.
 
-The migration creates the status and status-view tables, notification and user-preference tables, a message-notification trigger, the private `status-media` storage bucket and its policies, Realtime publication entries, authenticated conversation-member policies for private call signaling, and secure group administration RPCs. It also updates the status bucket's allowed audio formats when rerun. The statements are written to be repeatable.
+The migration creates the status and status-view tables, notification and user-preference tables, a message-notification trigger, the private `status-media` storage bucket and its policies, Realtime publication entries, authenticated conversation-member policies for private call signaling, and secure group administration RPCs. It also updates the status bucket's allowed audio formats when rerun. The statements are written to be repeatable. If you already ran an earlier copy of this migration before the group-administration additions, run the complete current file again once so the new RPC functions and storage MIME updates are installed; you do not need to run it separately for each page.
 
 Do not run the migration in separate fragments. If Supabase reports an error, stop and share the exact error before retrying.
 
