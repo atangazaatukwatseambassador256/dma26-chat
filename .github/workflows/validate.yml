@@ -41,6 +41,14 @@ jobs:
           if failed:
               sys.exit(1)
           PY
+      - name: Check Netlify function syntax
+        shell: bash
+        run: |
+          for file in netlify/functions/*.mjs; do
+            [ -e "$file" ] || continue
+            node --check "$file"
+            echo "OK: $file"
+          done
       - name: Check Supabase migration structure
         shell: bash
         run: |
