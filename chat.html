@@ -44,6 +44,7 @@ button,input{font:inherit}button{cursor:pointer}
 .chat-header{height:65px;min-height:65px;padding:10px 18px;display:flex;align-items:center;gap:13px;background:#f0f2f5;border-bottom:1px solid #ddd}
 .chat-user{flex:1;min-width:0}.chat-user strong{display:block;margin-bottom:4px;font-size:15px}.chat-user small{color:#667781;font-size:12px}
 .header-actions{display:flex;gap:8px}.header-actions button{border:0;background:transparent;color:var(--green);font-size:20px;padding:7px;border-radius:50%}
+.call-modal{display:none;position:fixed;inset:0;z-index:1000;background:#071b22ed;align-items:center;justify-content:center;padding:18px}.call-modal.open{display:flex}.call-panel{width:min(720px,100%);background:#102d36;color:white;border:1px solid #31515a;border-radius:18px;padding:20px;text-align:center}.call-videos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.call-videos video{width:100%;max-height:260px;min-height:120px;object-fit:cover;background:#061419;border-radius:12px}.call-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.call-actions button{padding:12px 20px;border:0;border-radius:10px;background:#128c7e;color:white;font-weight:bold}.call-actions .danger{background:#c0392b}.call-status{color:#b8d8d2;font-size:13px;margin:8px 0 14px}@media(max-width:520px){.call-videos{grid-template-columns:1fr}.call-videos video{max-height:190px}}
 .back{display:none;color:var(--green);cursor:pointer;font-size:23px}
 #notice{padding:5px 15px;color:var(--green);font-size:12px;text-align:center;background:#f8f9fa;min-height:24px}
 .messages{flex:1;overflow-y:auto;padding:25px 7%;display:flex;flex-direction:column;gap:9px;background-color:#efeae2;background-image:radial-gradient(circle at 15% 25%,transparent 0 9px,rgba(65,85,75,.055) 10px 11px,transparent 12px),radial-gradient(circle at 80% 70%,transparent 0 13px,rgba(65,85,75,.045) 14px 15px,transparent 16px);background-size:100px 100px,140px 140px}
@@ -130,6 +131,8 @@ button,input{font:inherit}button{cursor:pointer}
   <div class="avatar" id="chatAvatar">DM</div>
   <div class="chat-user"><strong id="chatName">DMA 26 Chat</strong><small id="chatStatus">Your conversations</small></div>
   <div class="header-actions">
+   <button title="Voice call" id="voiceCallButton">📞</button>
+   <button title="Video call" id="videoCallButton">▣</button>
    <button title="Search messages" id="messageSearchButton">⌕</button>
    <button title="Star conversation" id="starConversationButton">☆</button>
    <button title="Pin conversation" id="pinConversationButton">📌</button>
@@ -172,6 +175,12 @@ button,input{font:inherit}button{cursor:pointer}
  <p>Your account information is managed through your DMA 26 profile.</p>
  <button class="modal-action" onclick="location.href='profile.html'">Edit Profile</button>
 </div></div>
+<div class="call-modal" id="callModal" role="dialog" aria-modal="true" aria-label="DMA 26 call">
+ <div class="call-panel"><h2 id="callTitle">DMA 26 Call</h2><p id="callStatus" class="call-status">Connecting...</p>
+  <div class="call-videos"><video id="localCallVideo" autoplay muted playsinline></video><video id="remoteCallVideo" autoplay playsinline></video></div>
+  <div class="call-actions"><button id="acceptCallButton" type="button">Accept</button><button id="declineCallButton" class="danger" type="button">Decline</button><button id="hangupCallButton" class="danger" type="button">End Call</button></div>
+ </div>
+</div>
 
 <script>
 const SUPABASE_URL='https://yfjvqxnrohqxyghbytfn.supabase.co';
@@ -187,6 +196,7 @@ let typingSubscription=null;
 let typingTimeout=null;
 let typingUsers=new Set();
 let readReceipts=new Map();
+let callChannel=null,peerConnection=null,localCallStream=null,remoteCallStream=null,activeCall=null,pendingIncomingCall=null,pendingIceCandidates=[];
 let onlineChannel=null;
 let onlineUsers=new Set();
 let conversations=[];
@@ -408,6 +418,8 @@ async function openConversation(conversation){
  await stopTyping();
  if(readSubscription){await supabaseClient.removeChannel(readSubscription);readSubscription=null;}
  if(typingSubscription){await supabaseClient.removeChannel(typingSubscription);typingSubscription=null;}
+ if(callChannel){await supabaseClient.removeChannel(callChannel);callChannel=null;}
+ if(peerConnection)cleanupCall(false);
  currentConversation=conversation;
  renderConversationList();
  document.getElementById("chatName").textContent=conversation.displayTitle;
@@ -426,6 +438,9 @@ async function openConversation(conversation){
  subscribeToMessages(conversation.id);
  subscribeToReadReceipts(conversation.id);
  subscribeToTyping(conversation.id);
+ await subscribeToCalls(conversation.id);
+ document.getElementById("voiceCallButton").disabled=!!conversation.is_group;
+ document.getElementById("videoCallButton").disabled=!!conversation.is_group;
  messageInput.focus();
 }
 
@@ -678,6 +693,109 @@ document.getElementById("messageForm").addEventListener("submit",async event=>{
  }
  showNotice("Message sent.");
 });
+
+/* ONE-TO-ONE VOICE AND VIDEO CALLS */
+async function subscribeToCalls(conversationId){
+ callChannel=supabaseClient.channel("dma26-call:"+conversationId,{config:{private:true,broadcast:{self:false}}});
+ callChannel.on("broadcast",{event:"signal"},async({payload})=>{
+  if(!payload||payload.to_user_id!==currentUser?.id)return;
+  if(payload.type==="offer"){
+   if(activeCall){sendCallSignal("reject",{call_id:payload.call_id,to_user_id:payload.from_user_id});return;}
+   pendingIncomingCall=payload;activeCall={id:payload.call_id,targetUserId:payload.from_user_id,mode:payload.mode||"audio",incoming:true};
+   document.getElementById("callTitle").textContent=(payload.mode==="video"?"Incoming video call":"Incoming voice call");
+   document.getElementById("callStatus").textContent="Incoming call from "+(currentConversation?.displayTitle||"your contact");
+   document.getElementById("acceptCallButton").style.display="inline-block";
+   document.getElementById("declineCallButton").style.display="inline-block";
+   document.getElementById("hangupCallButton").style.display="none";
+   document.getElementById("callModal").classList.add("open");
+   return;
+  }
+  if(!activeCall||payload.call_id!==activeCall.id)return;
+  if(payload.type==="answer"&&peerConnection){
+   await peerConnection.setRemoteDescription(new RTCSessionDescription(payload.description));
+   for(const candidate of pendingIceCandidates.splice(0)){try{await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));}catch(e){console.warn(e);}}
+   document.getElementById("callStatus").textContent="Call connected";
+  }else if(payload.type==="ice"&&payload.candidate&&peerConnection){
+   if(peerConnection.remoteDescription){try{await peerConnection.addIceCandidate(new RTCIceCandidate(payload.candidate));}catch(e){console.warn("ICE candidate error",e);}}
+   else pendingIceCandidates.push(payload.candidate);
+  }else if(payload.type==="end"||payload.type==="reject"){
+   document.getElementById("callStatus").textContent=payload.type==="reject"?"Call declined":"Call ended";
+   cleanupCall(false);
+  }
+ }).subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")showNotice("Call signaling is unavailable. Check the Supabase call-channel migration.",true);});
+}
+async function sendCallSignal(type,extra={}){
+ if(!callChannel||!activeCall)return;
+ return callChannel.send({type:"broadcast",event:"signal",payload:{
+  type,call_id:activeCall.id,conversation_id:currentConversation.id,
+  from_user_id:currentUser.id,to_user_id:extra.to_user_id||activeCall.targetUserId,
+  mode:activeCall.mode,...extra
+ }});
+}
+async function createCallPeer(mode,targetUserId){
+ localCallStream=await navigator.mediaDevices.getUserMedia({audio:true,video:mode==="video"});
+ remoteCallStream=new MediaStream();
+ const localVideo=document.getElementById("localCallVideo"),remoteVideo=document.getElementById("remoteCallVideo");
+ localVideo.srcObject=localCallStream;remoteVideo.srcObject=remoteCallStream;
+ localVideo.style.display=mode==="video"?"block":"none";remoteVideo.style.display=mode==="video"?"block":"none";
+ peerConnection=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]});
+ localCallStream.getTracks().forEach(track=>peerConnection.addTrack(track,localCallStream));
+ peerConnection.ontrack=event=>{event.streams[0].getTracks().forEach(track=>remoteCallStream.addTrack(track));};
+ peerConnection.onicecandidate=event=>{if(event.candidate)sendCallSignal("ice",{candidate:event.candidate.toJSON(),to_user_id:targetUserId});};
+ peerConnection.onconnectionstatechange=()=>{if(peerConnection&&["failed","disconnected"].includes(peerConnection.connectionState))document.getElementById("callStatus").textContent="Connection interrupted. Trying to reconnect...";};
+}
+async function startCall(mode){
+ if(!currentConversation||currentConversation.is_group)return;
+ const target=(currentConversation.members||[]).find(m=>m.user_id!==currentUser.id);
+ if(!target){showNotice("The other member could not be found.",true);return;}
+ if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){showNotice("Calling requires a supported browser and a secure HTTPS connection.",true);return;}
+ if(!callChannel){showNotice("Call channel is not ready yet. Try again in a moment.",true);return;}
+ try{
+  activeCall={id:crypto.randomUUID(),targetUserId:target.user_id,mode,incoming:false};
+  await createCallPeer(mode,target.user_id);
+  const offer=await peerConnection.createOffer();await peerConnection.setLocalDescription(offer);
+  document.getElementById("callTitle").textContent=mode==="video"?"Video call":"Voice call";
+  document.getElementById("callStatus").textContent="Calling "+(target.nickname||"your contact")+"...";
+  document.getElementById("acceptCallButton").style.display="none";
+  document.getElementById("declineCallButton").style.display="none";
+  document.getElementById("hangupCallButton").style.display="inline-block";
+  document.getElementById("callModal").classList.add("open");
+  await sendCallSignal("offer",{to_user_id:target.user_id,description:peerConnection.localDescription.toJSON()});
+ }catch(error){showNotice("Could not start call: "+(error.message||"Check microphone/camera permissions."),true);cleanupCall(false);}
+}
+async function acceptIncomingCall(){
+ if(!pendingIncomingCall||!activeCall)return;
+ try{
+  const incoming=pendingIncomingCall;pendingIncomingCall=null;
+  await createCallPeer(activeCall.mode,activeCall.targetUserId);
+  await peerConnection.setRemoteDescription(new RTCSessionDescription(incoming.description));
+  for(const candidate of pendingIceCandidates.splice(0)){try{await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));}catch(e){console.warn(e);}}
+  const answer=await peerConnection.createAnswer();await peerConnection.setLocalDescription(answer);
+  document.getElementById("callStatus").textContent="Connecting...";
+  document.getElementById("acceptCallButton").style.display="none";
+  document.getElementById("declineCallButton").style.display="none";
+  document.getElementById("hangupCallButton").style.display="inline-block";
+  await sendCallSignal("answer",{to_user_id:activeCall.targetUserId,description:peerConnection.localDescription.toJSON()});
+ }catch(error){showNotice("Could not accept call: "+(error.message||"Check microphone/camera permissions."),true);cleanupCall(true);}
+}
+function cleanupCall(closeModal=true){
+ if(peerConnection){peerConnection.ontrack=null;peerConnection.onicecandidate=null;peerConnection.close();peerConnection=null;}
+ if(localCallStream){localCallStream.getTracks().forEach(track=>track.stop());localCallStream=null;}
+ if(remoteCallStream){remoteCallStream.getTracks().forEach(track=>track.stop());remoteCallStream=null;}
+ document.getElementById("localCallVideo").srcObject=null;document.getElementById("remoteCallVideo").srcObject=null;
+ pendingIncomingCall=null;pendingIceCandidates=[];activeCall=null;
+ if(closeModal)document.getElementById("callModal").classList.remove("open");
+ else setTimeout(()=>document.getElementById("callModal").classList.remove("open"),1200);
+}
+async function hangupCall(){
+ if(activeCall)await sendCallSignal("end");
+ cleanupCall(true);
+}
+document.getElementById("voiceCallButton").addEventListener("click",()=>startCall("audio"));
+document.getElementById("videoCallButton").addEventListener("click",()=>startCall("video"));
+document.getElementById("acceptCallButton").addEventListener("click",acceptIncomingCall);
+document.getElementById("declineCallButton").addEventListener("click",async()=>{if(activeCall)await sendCallSignal("reject");cleanupCall(true);});
+document.getElementById("hangupCallButton").addEventListener("click",hangupCall);
 
 /* VOICE NOTES */
 let mediaRecorder=null,recordedChunks=[];
