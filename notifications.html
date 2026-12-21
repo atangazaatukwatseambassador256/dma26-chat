@@ -16,7 +16,7 @@ header{background:linear-gradient(120deg,#075e54,#087f8c);color:white;padding:20
 <header><strong>DMA 26 CHAT · NOTIFICATIONS</strong><a href="chat.html">← Back to Chats</a></header>
 <main class="container">
 <section class="heading"><h2>Notifications 🔔</h2><p>New message alerts and account activity for your DMA 26 account.</p></section>
-<div class="actions"><button class="primary" id="markAll">Mark all as read</button><button class="secondary" id="clear">Clear notifications</button></div>
+<div class="actions"><button class="primary" id="markAll">Mark all as read</button><button class="secondary" id="clear">Clear notifications</button><button class="secondary" id="pushToggle">Enable browser notifications</button></div>
 <div class="filters" id="filters">
 <button class="filter active" data-category="all">All</button><button class="filter" data-category="messages">Messages</button><button class="filter" data-category="groups">Groups</button><button class="filter" data-category="contacts">Contacts</button><button class="filter" data-category="status">Status</button><button class="filter" data-category="calls">Calls</button>
 </div>
@@ -49,11 +49,64 @@ async function load(){
  if(error){const box=document.createElement('div');box.className='empty';box.textContent='Could not load notifications: '+error.message+' — apply the notification database migration if it has not been run.';$('notificationList').replaceChildren(box);return;}
  items=data||[];render();
 }
+
+function urlBase64ToUint8Array(value){
+ const padding='='.repeat((4-value.length%4)%4);
+ const base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/');
+ const raw=atob(base64);
+ return Uint8Array.from([...raw].map(char=>char.charCodeAt(0)));
+}
+async function updatePushButton(){
+ const button=$('pushToggle');
+ if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){
+  button.disabled=true;button.textContent='Browser notifications unavailable';return;
+ }
+ const registration=await navigator.serviceWorker.getRegistration('/');
+ const subscription=registration?await registration.pushManager.getSubscription():null;
+ button.textContent=subscription?'Disable browser notifications':'Enable browser notifications';
+}
+async function togglePush(){
+ const button=$('pushToggle');button.disabled=true;
+ try{
+  const registration=await navigator.serviceWorker.register('/service-worker.js');
+  const existing=await registration.pushManager.getSubscription();
+  const {data:sessionData}=await db.auth.getSession();
+  const accessToken=sessionData.session?.access_token;
+  if(!accessToken)throw new Error('Please sign in again.');
+  if(existing){
+   const response=await fetch('/.netlify/functions/push-subscription',{
+    method:'DELETE',headers:{'content-type':'application/json',Authorization:'Bearer '+accessToken},
+    body:JSON.stringify({endpoint:existing.endpoint})
+   });
+   const result=await response.json();if(!response.ok)throw new Error(result.error||'Could not disable notifications.');
+   await existing.unsubscribe();say('Browser notifications disabled on this device.');
+  }else{
+   const permission=await Notification.requestPermission();
+   if(permission!=='granted')throw new Error('Notification permission was not granted.');
+   const configResponse=await fetch('/.netlify/functions/push-config');
+   const config=await configResponse.json();if(!configResponse.ok)throw new Error(config.error||'Push service is not configured.');
+   const subscription=await registration.pushManager.subscribe({
+    userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(config.publicKey)
+   });
+   const response=await fetch('/.netlify/functions/push-subscription',{
+    method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+accessToken},
+    body:JSON.stringify({subscription:subscription.toJSON()})
+   });
+   const result=await response.json();if(!response.ok){await subscription.unsubscribe();throw new Error(result.error||'Could not save notifications.');}
+   say('Browser notifications enabled on this device.');
+  }
+  await updatePushButton();
+ }catch(error){say(error.message||'Could not update browser notification settings.');}
+ finally{button.disabled=false;}
+}
+
 async function init(){
  const {data,error}=await db.auth.getUser();if(error||!data.user){location.replace('login.html');return;}me=data.user;
  await load();
+ try{await updatePushButton();}catch(error){console.warn(error);}
  channel=db.channel('notifications-'+me.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+me.id},payload=>{items.unshift(payload.new);items=items.slice(0,100);render();}).subscribe();
 }
+$('pushToggle').addEventListener('click',togglePush);
 $('filters').addEventListener('click',e=>{const b=e.target.closest('button[data-category]');if(!b)return;filter=b.dataset.category;$('filters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));render();});
 $('markAll').addEventListener('click',async()=>{const unread=items.filter(x=>!x.read_at);if(!unread.length){say('Everything is already marked as read.');return;}const now=new Date().toISOString();const {error}=await db.from('notifications').update({read_at:now}).eq('user_id',me.id).is('read_at',null);if(error){say('Could not update notifications: '+error.message);return;}items.forEach(x=>{if(!x.read_at)x.read_at=now;});render();say('All notifications marked as read.');});
 $('clear').addEventListener('click',async()=>{if(!confirm('Clear all your notifications?'))return;const {error}=await db.from('notifications').delete().eq('user_id',me.id);if(error){say('Could not clear notifications: '+error.message);return;}items=[];render();say('Notifications cleared.');});
