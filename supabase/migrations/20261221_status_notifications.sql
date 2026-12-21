@@ -125,6 +125,19 @@ drop policy if exists "Authenticated users view status media" on storage.objects
 create policy "Authenticated users view status media"
 on storage.objects for select to authenticated
 using (bucket_id = 'status-media');
+
+drop policy if exists "DMA26 restrict status media audience" on storage.objects;
+create policy "DMA26 restrict status media audience"
+on storage.objects as restrictive for select to public
+using (
+  bucket_id <> 'status-media'
+  or exists (
+    select 1 from public.statuses s
+    where s.media_path = name
+      and s.expires_at > now()
+      and (s.audience = 'everyone' or s.user_id = auth.uid())
+  )
+);
 drop policy if exists "Users delete own status media" on storage.objects;
 create policy "Users delete own status media"
 on storage.objects for delete to authenticated
