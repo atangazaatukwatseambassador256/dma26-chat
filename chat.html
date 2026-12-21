@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DMA 26 Chat</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#091321;color:white;height:100vh;overflow:hidden}
+.app{display:flex;height:100vh}
+.sidebar{width:350px;background:#111f32;border-right:1px solid #263b54;display:flex;flex-direction:column}
+.brand{padding:22px;font-size:23px;font-weight:bold;color:#48d6b5}
+.brand span{color:white}
+.profile{padding:14px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #293c55}
+.avatar{width:45px;height:45px;border-radius:50%;background:linear-gradient(135deg,#48d6b5,#3479c9);display:flex;align-items:center;justify-content:center;font-weight:bold;color:#071a20;flex-shrink:0}
+.profile-info{flex:1}
+.profile-info small{color:#48d6b5}
+.search{padding:15px}
+.search input{width:100%;padding:13px;border-radius:10px;background:#091728;border:1px solid #30445e;color:white;outline:none}
+.section{padding:12px 18px;color:#48d6b5;font-size:12px;font-weight:bold;letter-spacing:1px}
+.contacts{overflow:auto;flex:1}
+.contact{display:flex;align-items:center;gap:12px;padding:13px 17px;cursor:pointer;border-bottom:1px solid #1d3048}
+.contact:hover,.contact.active{background:#1b3049}
+.contact-info{flex:1;min-width:0}
+.contact-info strong{display:block;margin-bottom:6px}
+.contact-info small{color:#9eafc4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.contact-meta{font-size:11px;color:#8da1b8;text-align:right}
+.online{color:#48d6b5;font-size:11px}
+.chat{flex:1;display:flex;flex-direction:column;min-width:0;background:#0b1727}
+.chat-header{height:76px;padding:13px 22px;display:flex;align-items:center;gap:13px;background:#13243a;border-bottom:1px solid #2a3e58}
+.chat-user{flex:1}
+.chat-user strong{display:block;margin-bottom:5px}
+.chat-user small{color:#48d6b5}
+.header-actions{color:#48d6b5;font-size:14px}
+.messages{flex:1;overflow-y:auto;padding:25px;display:flex;flex-direction:column;gap:17px;background:radial-gradient(circle at center,#13243a,#0b1727)}
+.date{text-align:center;color:#8fa2ba;font-size:12px;margin:5px}
+.message{max-width:75%;padding:12px 15px;border-radius:14px;line-height:1.5;font-size:14px}
+.received{background:#1c3049;align-self:flex-start;border-bottom-left-radius:3px}
+.sent{background:#075c55;align-self:flex-end;border-bottom-right-radius:3px}
+.message-time{display:flex;justify-content:flex-end;align-items:center;gap:6px;font-size:10px;color:#c1d8d5;margin-top:6px}
+.ticks{display:inline-flex;align-items:center}
+.ticks svg{width:18px;height:14px;overflow:visible}
+.ticks path{fill:none;stroke:#35d69a;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.ticks.read path{stroke:#48baff}
+.composer{padding:15px 20px;background:#13243a;display:flex;gap:12px;align-items:center}
+.composer input{flex:1;min-width:0;padding:15px;border:1px solid #30445e;background:#091728;color:white;border-radius:25px;outline:none}
+.send{width:48px;height:48px;border:0;border-radius:50%;background:#48d6b5;color:#071a20;font-size:20px;cursor:pointer}
+.empty{margin:auto;text-align:center;color:#9eafc4;padding:20px}
+.empty h2{color:#48d6b5;margin-bottom:12px}
+@media(max-width:650px){
+.sidebar{width:100%;border:0}
+.chat{display:none}
+body.show-chat .sidebar{display:none}
+body.show-chat .chat{display:flex;width:100%}
+.chat-header{height:68px}
+.back{display:block!important}
+}
+.back{display:none;color:#48d6b5;cursor:pointer;font-size:20px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<aside class="sidebar">
+<div class="brand">DMA 26 <span>CHAT</span></div>
+
+<div class="profile">
+<div class="avatar">ME</div>
+<div class="profile-info">
+<strong>My Profile</strong>
+<small>Welcome to DMA 26 Chat</small>
+</div>
+</div>
+
+<div class="search">
+<input id="search" placeholder="⌕ Search nicknames or chats..." oninput="searchContacts()">
+</div>
+
+<div class="section">YOUR CONVERSATIONS</div>
+<div class="contacts" id="contacts">
+
+<div class="contact active" onclick="openChat('Alex Morgan','AM','Hey! How are you doing?','Online')">
+<div class="avatar">AM</div>
+<div class="contact-info">
+<strong>Alex Morgan</strong>
+<small>Hey! How are you doing?</small>
+</div>
+<div class="contact-meta">10:42<br><span class="online">● Online</span></div>
+</div>
+
+<div class="contact" onclick="openChat('Sarah James','SJ','I will send the pictures.','Offline')">
+<div class="avatar">SJ</div>
+<div class="contact-info">
+<strong>Sarah James</strong>
+<small>I will send the pictures.</small>
+</div>
+<div class="contact-meta">09:30<br>Offline</div>
+</div>
+
+<div class="contact" onclick="openChat('David King','DK','Thank you very much!','Online')">
+<div class="avatar">DK</div>
+<div class="contact-info">
+<strong>David King</strong>
+<small>Thank you very much!</small>
+</div>
+<div class="contact-meta">Yesterday<br><span class="online">● Online</span></div>
+</div>
+
+<div class="contact" onclick="openChat('Emma Rose','ER','See you soon.','Offline')">
+<div class="avatar">ER</div>
+<div class="contact-info">
+<strong>Emma Rose</strong>
+<small>See you soon.</small>
+</div>
+<div class="contact-meta">Yesterday<br>Offline</div>
+</div>
+
+</div>
+</aside>
+
+<main class="chat">
+<header class="chat-header">
+<span class="back" onclick="document.body.classList.remove('show-chat')">←</span>
+<div class="avatar" id="chatAvatar">AM</div>
+<div class="chat-user">
+<strong id="chatName">Alex Morgan</strong>
+<small id="chatStatus">● Online</small>
+</div>
+<div class="header-actions">CONTACT　⋮</div>
+</header>
+
+<section class="messages" id="messages">
+<div class="date">TODAY</div>
+
+<div class="message received">
+Hello! Welcome to DMA 26 Chat.
+<div class="message-time">10:40</div>
+</div>
+
+<div class="message sent">
+Thank you! Glad to be here.
+<div class="message-time">
+10:41
+<span class="ticks read">
+<svg viewBox="0 0 24 16"><path d="M2 8l5 5L17 2"/></svg>
+<svg viewBox="0 0 24 16"><path d="M2 8l5 5L17 2"/></svg>
+</span>
+</div>
+</div>
+
+<div class="message received">
+Hey! How are you doing?
+<div class="message-time">10:42</div>
+</div>
+</section>
+
+<form class="composer" id="messageForm">
+<input id="messageInput" placeholder="Type a message..." autocomplete="off">
+<button class="send" type="submit">➤</button>
+</form>
+</main>
+
+</div>
+
+<script>
+function searchContacts(){
+ const value=document.getElementById("search").value.toLowerCase();
+ document.querySelectorAll(".contact").forEach(contact=>{
+   contact.style.display=contact.innerText.toLowerCase().includes(value)?"flex":"none";
+ });
+}
+
+function openChat(name,initials,lastMessage,status){
+ document.getElementById("chatName").textContent=name;
+ document.getElementById("chatAvatar").textContent=initials;
+ document.getElementById("chatStatus").textContent=status==="Online"?"● Online":"Offline";
+ document.getElementById("messages").innerHTML=
+ '<div class="date">TODAY</div>'+
+ '<div class="empty"><h2>'+name+'</h2>Conversation preview: '+lastMessage+'</div>';
+ document.body.classList.add("show-chat");
+}
+
+document.getElementById("messageForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ const input=document.getElementById("messageInput");
+ const value=input.value.trim();
+ if(!value)return;
+
+ const message=document.createElement("div");
+ message.className="message sent";
+ message.textContent=value;
+
+ const time=document.createElement("div");
+ time.className="message-time";
+ time.textContent=new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+
+ message.appendChild(time);
+ document.getElementById("messages").appendChild(message);
+ input.value="";
+ document.getElementById("messages").scrollTop=
+ document.getElementById("messages").scrollHeight;
+});
+</script>
+</body>
+</html>
