@@ -418,8 +418,8 @@ async function openConversation(conversation){
  await stopTyping();
  if(readSubscription){await supabaseClient.removeChannel(readSubscription);readSubscription=null;}
  if(typingSubscription){await supabaseClient.removeChannel(typingSubscription);typingSubscription=null;}
+ if(peerConnection&&activeCall)await hangupCall();
  if(callChannel){await supabaseClient.removeChannel(callChannel);callChannel=null;}
- if(peerConnection)cleanupCall(false);
  currentConversation=conversation;
  renderConversationList();
  document.getElementById("chatName").textContent=conversation.displayTitle;
@@ -715,8 +715,8 @@ async function subscribeToCalls(conversationId){
    await peerConnection.setRemoteDescription(new RTCSessionDescription(payload.description));
    for(const candidate of pendingIceCandidates.splice(0)){try{await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));}catch(e){console.warn(e);}}
    document.getElementById("callStatus").textContent="Call connected";
-  }else if(payload.type==="ice"&&payload.candidate&&peerConnection){
-   if(peerConnection.remoteDescription){try{await peerConnection.addIceCandidate(new RTCIceCandidate(payload.candidate));}catch(e){console.warn("ICE candidate error",e);}}
+  }else if(payload.type==="ice"&&payload.candidate){
+   if(peerConnection?.remoteDescription){try{await peerConnection.addIceCandidate(new RTCIceCandidate(payload.candidate));}catch(e){console.warn("ICE candidate error",e);}}
    else pendingIceCandidates.push(payload.candidate);
   }else if(payload.type==="end"||payload.type==="reject"){
    document.getElementById("callStatus").textContent=payload.type==="reject"?"Call declined":"Call ended";
