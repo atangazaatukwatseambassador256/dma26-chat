@@ -6,294 +6,96 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#091321">
 <title>DMA 26 Chat</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-
-body{
-  font-family:Arial,sans-serif;
-  background:#091321;
-  color:white;
-  height:100vh;
-  overflow:hidden
-}
-
+body{font-family:Arial,sans-serif;background:#091321;color:white;height:100vh;overflow:hidden}
 .app{display:flex;height:100vh}
-
-.sidebar{
-  width:350px;
-  background:#111f32;
-  border-right:1px solid #263b54;
-  display:flex;
-  flex-direction:column
-}
-
-.brand{
-  padding:22px;
-  font-size:23px;
-  font-weight:bold;
-  color:#48d6b5
-}
-
+.sidebar{width:350px;background:#111f32;border-right:1px solid #263b54;display:flex;flex-direction:column}
+.brand{padding:22px;font-size:23px;font-weight:bold;color:#48d6b5}
 .brand span{color:white}
-
-.profile{
-  padding:14px 20px;
-  display:flex;
-  align-items:center;
-  gap:12px;
-  border-bottom:1px solid #293c55
-}
-
-.avatar{
-  width:45px;
-  height:45px;
-  border-radius:50%;
-  background:linear-gradient(135deg,#48d6b5,#3479c9);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-weight:bold;
-  color:#071a20;
-  flex-shrink:0
-}
-
+.profile{padding:14px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #293c55}
+.avatar{width:45px;height:45px;border-radius:50%;background:linear-gradient(135deg,#48d6b5,#3479c9);display:flex;align-items:center;justify-content:center;font-weight:bold;color:#071a20;flex-shrink:0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
 .profile-info{flex:1;min-width:0}
 .profile-info strong{display:block;overflow:hidden;text-overflow:ellipsis}
 .profile-info small{color:#48d6b5}
-
-.logout{
-  border:1px solid #39516c;
-  background:#1c2b43;
-  color:white;
-  padding:9px 12px;
-  border-radius:8px;
-  cursor:pointer
-}
-
+.logout{border:1px solid #39516c;background:#1c2b43;color:white;padding:9px 12px;border-radius:8px;cursor:pointer}
+.find-people{margin:13px 15px 0;padding:12px;background:#075c55;color:white;text-align:center;border-radius:9px;text-decoration:none;font-weight:bold}
 .search{padding:15px}
-
-.search input{
-  width:100%;
-  padding:13px;
-  border-radius:10px;
-  background:#091728;
-  border:1px solid #30445e;
-  color:white;
-  outline:none
-}
-
-.section{
-  padding:12px 18px;
-  color:#48d6b5;
-  font-size:12px;
-  font-weight:bold;
-  letter-spacing:1px
-}
-
+.search input{width:100%;padding:13px;border-radius:10px;background:#091728;border:1px solid #30445e;color:white;outline:none}
+.section{padding:12px 18px;color:#48d6b5;font-size:12px;font-weight:bold;letter-spacing:1px}
 .contacts{overflow:auto;flex:1}
-
-.contact{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding:13px 17px;
-  cursor:pointer;
-  border-bottom:1px solid #1d3048
-}
-
+.contact{display:flex;align-items:center;gap:12px;padding:13px 17px;cursor:pointer;border-bottom:1px solid #1d3048}
 .contact:hover,.contact.active{background:#1b3049}
-
 .contact-info{flex:1;min-width:0}
-
-.contact-info strong{
-  display:block;
-  margin-bottom:6px;
-  overflow:hidden;
-  text-overflow:ellipsis
-}
-
-.contact-info small{
-  color:#9eafc4;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  display:block
-}
-
-.contact-meta{font-size:11px;color:#8da1b8;text-align:right}
-
-.chat{
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  min-width:0;
-  background:#0b1727
-}
-
-.chat-header{
-  min-height:76px;
-  padding:13px 22px;
-  display:flex;
-  align-items:center;
-  gap:13px;
-  background:#13243a;
-  border-bottom:1px solid #2a3e58
-}
-
+.contact-info strong{display:block;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis}
+.contact-info small{color:#9eafc4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.chat{flex:1;display:flex;flex-direction:column;min-width:0;background:#0b1727}
+.chat-header{min-height:76px;padding:13px 22px;display:flex;align-items:center;gap:13px;background:#13243a;border-bottom:1px solid #2a3e58}
 .chat-user{flex:1;min-width:0}
 .chat-user strong{display:block;margin-bottom:5px}
 .chat-user small{color:#48d6b5}
-
 .header-actions{color:#48d6b5;font-size:13px}
-
-.messages{
-  flex:1;
-  overflow-y:auto;
-  padding:25px;
-  display:flex;
-  flex-direction:column;
-  gap:17px;
-  background:radial-gradient(circle at center,#13243a,#0b1727)
-}
-
-.date{text-align:center;color:#8fa2ba;font-size:12px;margin:5px}
-
-.message{
-  max-width:75%;
-  padding:12px 15px;
-  border-radius:14px;
-  line-height:1.5;
-  font-size:14px;
-  overflow-wrap:anywhere
-}
-
-.received{
-  background:#1c3049;
-  align-self:flex-start;
-  border-bottom-left-radius:3px
-}
-
-.sent{
-  background:#075c55;
-  align-self:flex-end;
-  border-bottom-right-radius:3px
-}
-
-.message-time{
-  display:flex;
-  justify-content:flex-end;
-  align-items:center;
-  gap:6px;
-  font-size:10px;
-  color:#c1d8d5;
-  margin-top:6px
-}
-
-.composer{
-  padding:15px 20px;
-  background:#13243a;
-  display:flex;
-  gap:12px;
-  align-items:center
-}
-
-.composer input{
-  flex:1;
-  min-width:0;
-  padding:15px;
-  border:1px solid #30445e;
-  background:#091728;
-  color:white;
-  border-radius:25px;
-  outline:none
-}
-
-.send{
-  width:48px;
-  height:48px;
-  border:0;
-  border-radius:50%;
-  background:#48d6b5;
-  color:#071a20;
-  font-size:20px;
-  cursor:pointer
-}
-
+.messages{flex:1;overflow-y:auto;padding:25px;display:flex;flex-direction:column;gap:17px;background:radial-gradient(circle at center,#13243a,#0b1727)}
+.message{max-width:75%;padding:12px 15px;border-radius:14px;line-height:1.5;font-size:14px;overflow-wrap:anywhere}
+.received{background:#1c3049;align-self:flex-start;border-bottom-left-radius:3px}
+.sent{background:#075c55;align-self:flex-end;border-bottom-right-radius:3px}
+.message-time{display:flex;justify-content:flex-end;align-items:center;gap:6px;font-size:10px;color:#c1d8d5;margin-top:6px}
+.composer{padding:15px 20px;background:#13243a;display:flex;gap:12px;align-items:center}
+.composer input{flex:1;min-width:0;padding:15px;border:1px solid #30445e;background:#091728;color:white;border-radius:25px;outline:none}
+.send{width:48px;height:48px;border:0;border-radius:50%;background:#48d6b5;color:#071a20;font-size:20px;cursor:pointer}
 .send:disabled{opacity:.5;cursor:not-allowed}
-
-.empty{
-  margin:auto;
-  text-align:center;
-  color:#9eafc4;
-  padding:20px;
-  line-height:1.7
-}
-
+.empty{margin:auto;text-align:center;color:#9eafc4;padding:20px;line-height:1.7}
 .empty h2{color:#48d6b5;margin-bottom:12px}
-
 .back{display:none;color:#48d6b5;cursor:pointer;font-size:20px}
-
-#notice{
-  padding:10px 20px;
-  color:#48d6b5;
-  font-size:13px;
-  text-align:center
-}
-
+#notice{padding:10px 20px;color:#48d6b5;font-size:13px;text-align:center}
 @media(max-width:650px){
-  .sidebar{width:100%;border:0}
-  .chat{display:none}
-  body.show-chat .sidebar{display:none}
-  body.show-chat .chat{display:flex;width:100%}
-  .chat-header{min-height:68px}
-  .back{display:block}
+.sidebar{width:100%;border:0}
+.chat{display:none}
+body.show-chat .sidebar{display:none}
+body.show-chat .chat{display:flex;width:100%}
+.chat-header{min-height:68px}
+.back{display:block}
 }
 </style>
 </head>
 
 <body>
 <div class="app">
-
 <aside class="sidebar">
-
   <div class="brand">DMA 26 <span>CHAT</span></div>
 
   <div class="profile">
     <div class="avatar" id="myAvatar">ME</div>
-
     <div class="profile-info">
       <strong id="myNickname">Loading account...</strong>
       <small>My DMA 26 account</small>
     </div>
-
     <button class="logout" id="logoutButton">Logout</button>
   </div>
+
+  <a class="find-people" href="contacts.html">＋ Find People / Add Contacts</a>
 
   <div class="search">
     <input id="search" placeholder="⌕ Search your conversations...">
   </div>
 
   <div class="section">YOUR CONVERSATIONS</div>
-
   <div class="contacts" id="contacts">
     <div class="empty">Loading your conversations...</div>
   </div>
-
 </aside>
 
 <main class="chat">
-
   <header class="chat-header">
     <span class="back" id="backButton">←</span>
-
     <div class="avatar" id="chatAvatar">DM</div>
-
     <div class="chat-user">
       <strong id="chatName">DMA 26 Chat</strong>
       <small id="chatStatus">Your private conversations</small>
     </div>
-
     <div class="header-actions">SECURE CHAT</div>
   </header>
 
@@ -307,25 +109,15 @@ body{
   </section>
 
   <form class="composer" id="messageForm">
-    <input
-      id="messageInput"
-      placeholder="Select a conversation first..."
-      autocomplete="off"
-      disabled
-    >
+    <input id="messageInput" placeholder="Select a conversation first..." autocomplete="off" disabled>
     <button class="send" id="sendButton" type="submit" disabled>➤</button>
   </form>
-
 </main>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 const SUPABASE_URL = 'https://yfjvqxnrohqxyghbytfn.supabase.co';
-
-const SUPABASE_PUBLISHABLE_KEY =
-  'sb_publishable_zYrO-tjmnhybxD_N_E0svg_ZP5hgZuX';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_zYrO-tjmnhybxD_N_E0svg_ZP5hgZuX';
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -343,237 +135,230 @@ const messageInput = document.getElementById("messageInput");
 const sendButton = document.getElementById("sendButton");
 const notice = document.getElementById("notice");
 
-function showNotice(text, isError = false) {
-  notice.textContent = text;
-  notice.style.color = isError ? "#ff8585" : "#48d6b5";
+function showNotice(text, isError=false){
+  notice.textContent=text;
+  notice.style.color=isError?"#ff8585":"#48d6b5";
 }
 
-function initials(name) {
-  return (name || "DM")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(part => part[0].toUpperCase())
-    .join("");
+function initials(name){
+  return (name||"DM").split(/\s+/).filter(Boolean)
+    .slice(0,2).map(part=>part[0].toUpperCase()).join("");
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[character]);
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  })[c]);
 }
 
-async function loadAccount() {
-  const { data, error } = await supabaseClient.auth.getUser();
+function setAvatar(element,name,url){
+  element.innerHTML="";
+  if(url){
+    const img=document.createElement("img");
+    img.src=url;
+    img.alt="Profile picture";
+    img.onerror=()=>{element.textContent=initials(name);};
+    element.appendChild(img);
+  }else{
+    element.textContent=initials(name);
+  }
+}
 
-  if (error || !data.user) {
+async function loadAccount(){
+  const {data,error}=await supabaseClient.auth.getUser();
+
+  if(error||!data.user){
     window.location.replace("login.html");
     return;
   }
 
-  currentUser = data.user;
+  currentUser=data.user;
 
-  const { data: profile, error: profileError } = await supabaseClient
+  const {data:profile,error:profileError}=await supabaseClient
     .from("profiles")
-    .select("nickname")
-    .eq("id", currentUser.id)
+    .select("nickname,avatar_url")
+    .eq("id",currentUser.id)
     .maybeSingle();
 
-  if (profileError) {
-    showNotice("Could not load your profile: " + profileError.message, true);
-  }
+  if(profileError) showNotice("Profile: "+profileError.message,true);
 
-  const nickname =
-    profile?.nickname ||
-    currentUser.user_metadata?.nickname ||
-    "DMA 26 User";
-
-  document.getElementById("myNickname").textContent = nickname;
-  document.getElementById("myAvatar").textContent = initials(nickname);
+  const nickname=profile?.nickname||currentUser.user_metadata?.nickname||"DMA 26 User";
+  document.getElementById("myNickname").textContent=nickname;
+  setAvatar(document.getElementById("myAvatar"),nickname,profile?.avatar_url);
 
   await loadConversations();
+
+  const requestedId=new URLSearchParams(window.location.search).get("conversation");
+
+  if(requestedId){
+    const target=conversations.find(c=>c.id===requestedId);
+    if(target){
+      await openConversation(target);
+    }else{
+      showNotice("The requested conversation could not be found.",true);
+    }
+  }
 }
 
-async function loadConversations() {
-  contactsElement.innerHTML =
-    '<div class="empty">Loading conversations...</div>';
+async function getMembers(conversationId){
+  const {data,error}=await supabaseClient.rpc("get_conversation_members",{
+    target_conversation:conversationId
+  });
+  if(error) throw error;
+  return data||[];
+}
 
-  const { data: memberships, error } = await supabaseClient
+async function loadConversations(){
+  contactsElement.innerHTML='<div class="empty">Loading conversations...</div>';
+
+  const {data:memberships,error}=await supabaseClient
     .from("conversation_members")
     .select("conversation_id")
-    .eq("user_id", currentUser.id);
+    .eq("user_id",currentUser.id);
 
-  if (error) {
-    contactsElement.innerHTML =
-      '<div class="empty">Could not load conversations.<br>' +
-      escapeHTML(error.message) + '</div>';
+  if(error){
+    contactsElement.textContent="Could not load conversations: "+error.message;
     return;
   }
 
-  const ids = [...new Set((memberships || []).map(item => item.conversation_id))];
+  const ids=[...new Set((memberships||[]).map(x=>x.conversation_id))];
 
-  if (ids.length === 0) {
-    conversations = [];
-    contactsElement.innerHTML = `
+  if(!ids.length){
+    conversations=[];
+    contactsElement.innerHTML=`
       <div class="empty">
         <h2>No conversations yet</h2>
-        Your conversations will appear here when you start chatting.
+        Search for people and add your first contact.
       </div>`;
     return;
   }
 
-  const { data: conversationRows, error: conversationError } =
-    await supabaseClient
-      .from("conversations")
-      .select("id, is_group, group_name, created_by, created_at")
-      .in("id", ids)
-      .order("created_at", { ascending: false });
+  const {data:rows,error:conversationError}=await supabaseClient
+    .from("conversations")
+    .select("id,is_group,group_name,created_by,created_at")
+    .in("id",ids)
+    .order("created_at",{ascending:false});
 
-  if (conversationError) {
-    contactsElement.innerHTML =
-      '<div class="empty">Could not load conversations.<br>' +
-      escapeHTML(conversationError.message) + '</div>';
+  if(conversationError){
+    contactsElement.textContent="Could not load chats: "+conversationError.message;
     return;
   }
 
-  conversations = conversationRows || [];
+  conversations=rows||[];
+  contactsElement.innerHTML="";
 
-  contactsElement.innerHTML = "";
+  for(const conversation of conversations){
+    try{
+      const members=await getMembers(conversation.id);
+      const others=members.filter(m=>m.user_id!==currentUser.id);
 
-  for (const conversation of conversations) {
-    let title = conversation.group_name || "Group conversation";
-    let subtitle = conversation.is_group ? "Group chat" : "Private conversation";
+      conversation.members=members;
 
-    if (!conversation.is_group) {
-      const { data: otherMemberships, error: membersError } =
-        await supabaseClient
-          .from("conversation_members")
-          .select("user_id")
-          .eq("conversation_id", conversation.id)
-          .neq("user_id", currentUser.id);
-
-      if (membersError) {
-        subtitle = "Private conversation";
-      } else {
-        const otherIds = (otherMemberships || []).map(item => item.user_id);
-
-        if (otherIds.length) {
-          const { data: profiles } = await supabaseClient
-            .from("profiles")
-            .select("id, nickname")
-            .in("id", otherIds);
-
-          title = profiles?.map(profile => profile.nickname).filter(Boolean).join(", ")
-            || "DMA 26 User";
-        } else {
-          title = "Private conversation";
-        }
+      if(conversation.is_group){
+        conversation.displayTitle=conversation.group_name||"Group conversation";
+        conversation.displaySubtitle=members.length+" members";
+      }else{
+        const other=others[0];
+        conversation.displayTitle=other?.nickname||"DMA 26 User";
+        conversation.displaySubtitle="Private conversation";
+        conversation.avatarUrl=other?.avatar_url||null;
       }
+    }catch(error){
+      conversation.displayTitle=conversation.group_name||"Private conversation";
+      conversation.displaySubtitle="Conversation";
     }
 
-    conversation.displayTitle = title;
-    conversation.displaySubtitle = subtitle;
+    const contact=document.createElement("div");
+    contact.className="contact";
+    contact.dataset.conversationId=conversation.id;
 
-    const contact = document.createElement("div");
-    contact.className = "contact";
-    contact.dataset.conversationId = conversation.id;
+    const avatar=document.createElement("div");
+    avatar.className="avatar";
+    setAvatar(avatar,conversation.displayTitle,conversation.avatarUrl);
 
-    contact.innerHTML = `
-      <div class="avatar">${escapeHTML(initials(title))}</div>
-      <div class="contact-info">
-        <strong>${escapeHTML(title)}</strong>
-        <small>${escapeHTML(subtitle)}</small>
-      </div>
-    `;
+    const info=document.createElement("div");
+    info.className="contact-info";
 
-    contact.addEventListener("click", () => openConversation(conversation));
+    const title=document.createElement("strong");
+    title.textContent=conversation.displayTitle;
+
+    const subtitle=document.createElement("small");
+    subtitle.textContent=conversation.displaySubtitle;
+
+    info.append(title,subtitle);
+    contact.append(avatar,info);
+    contact.addEventListener("click",()=>openConversation(conversation));
     contactsElement.appendChild(contact);
   }
 }
 
-async function openConversation(conversation) {
-  currentConversation = conversation;
+async function openConversation(conversation){
+  currentConversation=conversation;
 
-  document.querySelectorAll(".contact").forEach(contact => {
-    contact.classList.toggle(
-      "active",
-      contact.dataset.conversationId === conversation.id
-    );
+  document.querySelectorAll(".contact").forEach(item=>{
+    item.classList.toggle("active",item.dataset.conversationId===conversation.id);
   });
 
-  document.getElementById("chatName").textContent =
-    conversation.displayTitle;
+  document.getElementById("chatName").textContent=conversation.displayTitle;
+  setAvatar(
+    document.getElementById("chatAvatar"),
+    conversation.displayTitle,
+    conversation.avatarUrl
+  );
 
-  document.getElementById("chatAvatar").textContent =
-    initials(conversation.displayTitle);
+  document.getElementById("chatStatus").textContent=
+    conversation.is_group?"Group conversation":"Private conversation";
 
-  document.getElementById("chatStatus").textContent =
-    conversation.is_group ? "Group conversation" : "Private conversation";
-
-  messageInput.disabled = false;
-  sendButton.disabled = false;
-  messageInput.placeholder = "Type a message...";
-
+  messageInput.disabled=false;
+  sendButton.disabled=false;
+  messageInput.placeholder="Type a message...";
   document.body.classList.add("show-chat");
 
   await loadMessages(conversation.id);
   subscribeToMessages(conversation.id);
+  messageInput.focus();
 }
 
-function formatTime(dateValue) {
-  return new Date(dateValue).toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit"
-  });
+function formatTime(value){
+  return new Date(value).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
 }
 
-function renderMessage(message) {
-  const isMine = message.sender_id === currentUser.id;
+function renderMessage(message){
+  const element=document.createElement("div");
+  element.className="message "+(message.sender_id===currentUser.id?"sent":"received");
+  element.dataset.messageId=message.id;
 
-  const element = document.createElement("div");
-  element.className = "message " + (isMine ? "sent" : "received");
+  const content=document.createElement("div");
+  content.textContent=message.content||"";
 
-  const content = document.createElement("div");
-  content.textContent = message.content || "";
+  const time=document.createElement("div");
+  time.className="message-time";
+  time.textContent=formatTime(message.created_at);
 
-  const time = document.createElement("div");
-  time.className = "message-time";
-  time.textContent = formatTime(message.created_at);
-
-  element.appendChild(content);
-  element.appendChild(time);
-
+  element.append(content,time);
   messagesElement.appendChild(element);
 }
 
-async function loadMessages(conversationId) {
-  messagesElement.innerHTML =
-    '<div class="empty">Loading messages...</div>';
+async function loadMessages(conversationId){
+  messagesElement.innerHTML='<div class="empty">Loading messages...</div>';
 
-  const { data, error } = await supabaseClient
+  const {data,error}=await supabaseClient
     .from("messages")
-    .select("id, conversation_id, sender_id, content, message_type, created_at")
-    .eq("conversation_id", conversationId)
-    .is("deleted_at", null)
-    .order("created_at", { ascending: true })
+    .select("id,conversation_id,sender_id,content,message_type,created_at")
+    .eq("conversation_id",conversationId)
+    .is("deleted_at",null)
+    .order("created_at",{ascending:true})
     .limit(100);
 
-  if (error) {
-    messagesElement.innerHTML =
-      '<div class="empty">Could not load messages.<br>' +
-      escapeHTML(error.message) + '</div>';
+  if(error){
+    messagesElement.textContent="Could not load messages: "+error.message;
     return;
   }
 
-  messagesElement.innerHTML = "";
+  messagesElement.innerHTML="";
 
-  if (!data || data.length === 0) {
-    messagesElement.innerHTML =
-      '<div class="empty"><h2>Start a conversation</h2>No messages yet. Send the first message!</div>';
+  if(!data?.length){
+    messagesElement.innerHTML='<div class="empty"><h2>Start a conversation</h2>No messages yet. Send the first message!</div>';
     return;
   }
 
@@ -581,123 +366,110 @@ async function loadMessages(conversationId) {
   scrollMessages();
 }
 
-function subscribeToMessages(conversationId) {
-  if (messageSubscription) {
+function subscribeToMessages(conversationId){
+  if(messageSubscription){
     supabaseClient.removeChannel(messageSubscription);
-    messageSubscription = null;
+    messageSubscription=null;
   }
 
-  messageSubscription = supabaseClient
-    .channel("messages-" + conversationId)
-    .on(
-      "postgres_changes",
-      {
-        event: "INSERT",
-        schema: "public",
-        table: "messages",
-        filter: "conversation_id=eq." + conversationId
-      },
-      payload => {
-        const message = payload.new;
+  messageSubscription=supabaseClient
+    .channel("messages-"+conversationId)
+    .on("postgres_changes",{
+      event:"INSERT",
+      schema:"public",
+      table:"messages",
+      filter:"conversation_id=eq."+conversationId
+    },payload=>{
+      const message=payload.new;
 
-        if (message.sender_id === currentUser.id) {
-          return;
-        }
+      if(message.conversation_id!==currentConversation?.id)return;
 
-        if (message.conversation_id === currentConversation?.id) {
-          const existing = messagesElement.querySelector(
-            '[data-message-id="' + message.id + '"]'
-          );
+      const exists=messagesElement.querySelector(
+        '[data-message-id="'+message.id+'"]'
+      );
 
-          if (!existing) {
-            renderMessage(message);
-            scrollMessages();
-          }
-        }
+      if(!exists){
+        if(messagesElement.querySelector(".empty"))messagesElement.innerHTML="";
+        renderMessage(message);
+        scrollMessages();
       }
-    )
-    .subscribe(status => {
-      if (status === "CHANNEL_ERROR") {
-        showNotice("Live message connection failed. Please refresh.", true);
+    })
+    .subscribe(status=>{
+      if(status==="CHANNEL_ERROR"){
+        showNotice("Live message connection failed. Refresh the page.",true);
       }
     });
 }
 
-function scrollMessages() {
-  messagesElement.scrollTop = messagesElement.scrollHeight;
+function scrollMessages(){
+  messagesElement.scrollTop=messagesElement.scrollHeight;
 }
 
-document.getElementById("messageForm").addEventListener("submit", async event => {
+document.getElementById("messageForm").addEventListener("submit",async event=>{
   event.preventDefault();
 
-  const content = messageInput.value.trim();
+  const content=messageInput.value.trim();
+  if(!content||!currentConversation||!currentUser)return;
 
-  if (!content || !currentConversation || !currentUser) {
-    return;
-  }
+  sendButton.disabled=true;
 
-  sendButton.disabled = true;
-
-  const { data, error } = await supabaseClient
+  const {data,error}=await supabaseClient
     .from("messages")
     .insert({
-      conversation_id: currentConversation.id,
-      sender_id: currentUser.id,
-      content: content,
-      message_type: "text"
+      conversation_id:currentConversation.id,
+      sender_id:currentUser.id,
+      content,
+      message_type:"text"
     })
-    .select("id, conversation_id, sender_id, content, message_type, created_at")
+    .select("id,conversation_id,sender_id,content,message_type,created_at")
     .single();
 
-  sendButton.disabled = false;
+  sendButton.disabled=false;
 
-  if (error) {
-    showNotice("Message not sent: " + error.message, true);
+  if(error){
+    showNotice("Message not sent: "+error.message,true);
     return;
   }
 
-  messageInput.value = "";
-
-  if (data) {
-    renderMessage(data);
-    scrollMessages();
+  messageInput.value="";
+  if(data){
+    const exists=messagesElement.querySelector('[data-message-id="'+data.id+'"]');
+    if(!exists){
+      if(messagesElement.querySelector(".empty"))messagesElement.innerHTML="";
+      renderMessage(data);
+      scrollMessages();
+    }
   }
-
   showNotice("Message sent.");
 });
 
-document.getElementById("search").addEventListener("input", event => {
-  const value = event.target.value.toLowerCase();
-
-  document.querySelectorAll(".contact").forEach(contact => {
-    contact.style.display =
-      contact.innerText.toLowerCase().includes(value) ? "flex" : "none";
+document.getElementById("search").addEventListener("input",event=>{
+  const value=event.target.value.toLowerCase();
+  document.querySelectorAll(".contact").forEach(contact=>{
+    contact.style.display=contact.innerText.toLowerCase().includes(value)?"flex":"none";
   });
 });
 
-document.getElementById("backButton").addEventListener("click", () => {
+document.getElementById("backButton").addEventListener("click",()=>{
   document.body.classList.remove("show-chat");
 });
 
-document.getElementById("logoutButton").addEventListener("click", async () => {
-  const { error } = await supabaseClient.auth.signOut();
-
-  if (error) {
-    showNotice("Logout failed: " + error.message, true);
+document.getElementById("logoutButton").addEventListener("click",async()=>{
+  const {error}=await supabaseClient.auth.signOut();
+  if(error){
+    showNotice("Logout failed: "+error.message,true);
     return;
   }
-
   window.location.replace("login.html");
 });
 
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_OUT" || !session) {
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_OUT"||!session){
     window.location.replace("login.html");
   }
 });
 
 loadAccount();
 </script>
-
 </body>
 </html>
