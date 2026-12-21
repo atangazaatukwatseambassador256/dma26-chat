@@ -11,7 +11,7 @@ DMA 26 Chat is a browser-based messaging platform built with Supabase.
 - Live presence, typing indicators and read receipts
 - Starred and pinned conversations
 - Group creation, member management, administrator promotion and group deletion
-- Status updates with media, 24-hour feed visibility, automatic expired-row cleanup (when pg_cron is available), view counts and author deletion
+- Status updates with media, 24-hour feed visibility, scheduled expired-status and media cleanup (when Netlify secrets are configured), view counts and author deletion
 - Live message notifications
 - Saved privacy preferences, contact-aware direct-message restrictions, private profile-photo access, user blocking and report submission
 - One-to-one voice and video calling over WebRTC
@@ -29,5 +29,5 @@ Run the complete migration in the Supabase SQL Editor. It is repeatable and incl
 - Browser-closed push notifications, group calls, in-app report moderation and end-to-end encryption are not implemented. Report submissions are stored for operator review.
 - Reliable calling on restrictive networks may require TURN credentials.
 - Profile-picture visibility uses private signed storage URLs; contact-aware rules depend on the existing contacts table having a recognized owner/contact column pair.
-- Expired status rows are scheduled for hourly deletion when pg_cron is available; associated storage media still needs a separate cleanup job.
+- Expired status rows and media are removed hourly by a Netlify scheduled function when its server-side Supabase environment variables are configured.
 - Changes have not yet been live-tested against the production Supabase project.
