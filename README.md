@@ -15,6 +15,9 @@ DMA 26 Chat is a browser-based messaging platform built with Supabase.
 - Live message notifications
 - Saved privacy preferences, contact-aware direct-message restrictions, private profile-photo access, user blocking, report submission with role-protected in-app moderation, and verified account deletion
 - One-to-one voice and video calling over WebRTC, with incoming-call alerts across direct conversations
+- Multi-member group audio/video rooms through LiveKit, with membership-checked server-issued access tokens
+- Browser-closed Web Push notifications through a service worker and VAPID subscriptions; members opt in per browser
+- Short-lived TURN REST credentials for direct WebRTC calls when a TURN service is configured
 
 ## Supabase setup
 
@@ -26,7 +29,7 @@ Run the complete migration in the Supabase SQL Editor. It is repeatable and incl
 
 ## Known limitations
 
-- Browser-closed push notifications, group calls and end-to-end encryption are not implemented. Report moderation is available at `admin-reports.html` only to accounts with a trusted Supabase Auth `app_metadata.role=admin` claim.
+- LiveKit group calling, Web Push, TURN and the report moderation dashboard are implemented in code but require external credentials, the current database migration and live verification before use. End-to-end encryption for message content and attachments is not implemented; ordinary Supabase transport/storage protections are not equivalent to E2EE. Report moderation is available at `admin-reports.html` only to accounts with a trusted Supabase Auth `app_metadata.role=admin` claim.
 - Incoming-call signaling subscribes to each direct conversation; exceptionally large chat lists may approach the Supabase Realtime channel quota.
 - Reliable calling on restrictive networks may require TURN credentials.
 - Profile-picture visibility uses private signed storage URLs; contact-aware rules depend on the existing contacts table having a recognized owner/contact column pair.
