@@ -63,6 +63,7 @@ export default async function groupCallToken(request) {
       canPublishData: true
     });
     const mode = body.mode === "video" ? "video" : "audio";
+    if (body.notify_members !== false) {
     const notifications = (members || []).filter(member => member.user_id !== user.id).map(member => ({
       user_id: member.user_id,
       category: "calls",
@@ -77,6 +78,7 @@ export default async function groupCallToken(request) {
         body: JSON.stringify(notifications)
       });
       if (!notifyResponse.ok) console.error("Could not notify all group members about the call.");
+    }
     }
     return json(200, { serverUrl: livekitUrl, token: await token.toJwt(), roomName });
   } catch (error) {
