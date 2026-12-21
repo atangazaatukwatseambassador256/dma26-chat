@@ -324,7 +324,11 @@ async function loadAccount(){
  const requestedId=new URLSearchParams(location.search).get("conversation");
  if(requestedId){
   const target=conversations.find(c=>c.id===requestedId);
-  if(target)await openConversation(target);
+  if(target){
+   await openConversation(target);
+   const joinMode=new URLSearchParams(location.search).get("joinCall");
+   if(target.is_group&&["audio","video"].includes(joinMode))await startGroupCall(joinMode,false);
+  }
  }
 }
 
@@ -721,7 +725,7 @@ document.getElementById("messageForm").addEventListener("submit",async event=>{
  showNotice("Message sent.");
 });
 
-async function startGroupCall(mode){
+async function startGroupCall(mode,notifyMembers=true){
  if(!currentConversation?.is_group||livekitRoom)return;
  if(!window.LivekitClient?.Room){showNotice("Group calling library did not load. Refresh and try again.",true);return;}
  if(!navigator.mediaDevices?.getUserMedia){showNotice("Group calls require microphone/camera access on HTTPS.",true);return;}
@@ -730,7 +734,7 @@ async function startGroupCall(mode){
   if(sessionError||!sessionData.session?.access_token)throw new Error("Please sign in again.");
   const response=await fetch("/.netlify/functions/group-call-token",{
    method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+sessionData.session.access_token},
-   body:JSON.stringify({conversation_id:currentConversation.id,mode})
+   body:JSON.stringify({conversation_id:currentConversation.id,mode,notify_members:notifyMembers})
   });
   const credentials=await response.json();
   if(!response.ok)throw new Error(credentials.error||"Group call service is not configured.");
