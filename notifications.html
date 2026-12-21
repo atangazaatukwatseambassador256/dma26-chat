@@ -40,7 +40,7 @@ function render(){
   const body=document.createElement('div');body.className='content';const p=document.createElement('p');const strong=document.createElement('strong');strong.textContent=n.title||'DMA 26 Chat';p.append(strong,document.createTextNode(' · '+(n.body||'Activity update')));
   const time=document.createElement('small');time.className='time';time.textContent=ago(n.created_at);body.append(p,time);row.append(avatar,body);
   if(!n.read_at){const dot=document.createElement('span');dot.className='dot';row.appendChild(dot);}
-  row.addEventListener('click',async()=>{if(!n.read_at){const now=new Date().toISOString();const {error}=await db.from('notifications').update({read_at:now}).eq('id',n.id).eq('user_id',me.id);if(error){say('Could not mark notification read: '+error.message);return;}n.read_at=now;render();}if(n.conversation_id)location.href='chat.html?conversation='+encodeURIComponent(n.conversation_id);});
+  row.addEventListener('click',async()=>{if(!n.read_at){const now=new Date().toISOString();const {error}=await db.from('notifications').update({read_at:now}).eq('id',n.id).eq('user_id',me.id);if(error){say('Could not mark notification read: '+error.message);return;}n.read_at=now;render();}if(n.conversation_id){const joinMode=n.category==='calls'?(n.body||'').includes('video group call')?'video':(n.body||'').includes('group call')?'audio':null:null;location.href='chat.html?conversation='+encodeURIComponent(n.conversation_id)+(joinMode?'&joinCall='+joinMode:'');}});
   list.appendChild(row);
  }
 }
