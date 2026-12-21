@@ -528,6 +528,29 @@ join public.conversation_members cm
 where c.is_group = true and c.created_by is not null
 on conflict do nothing;
 
+
+create or replace function public.dma26_get_group_admins(target_conversation uuid)
+returns table(user_id uuid)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $
+begin
+  if auth.uid() is null or not exists (
+    select 1 from public.conversation_members cm
+    where cm.conversation_id = target_conversation and cm.user_id = auth.uid()
+  ) then
+    raise exception 'You must be a group member to view its administrators.';
+  end if;
+  return query
+    select ga.user_id from public.group_admins ga
+    where ga.conversation_id = target_conversation;
+end;
+$;
+revoke all on function public.dma26_get_group_admins(uuid) from public;
+grant execute on function public.dma26_get_group_admins(uuid) to authenticated;
+
 -- User reports are private to the reporting account and can be reviewed by
 -- project operators through the Supabase dashboard, never by ordinary users.
 create table if not exists public.user_reports (
