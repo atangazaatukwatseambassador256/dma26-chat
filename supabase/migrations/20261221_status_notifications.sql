@@ -826,3 +826,7 @@ alter table public.push_subscriptions enable row level security;
 -- Intentionally no authenticated table policies: subscription endpoints are
 -- capability URLs and are only read/written by trusted server functions.
 
+-- Clients may change only their read timestamp; push delivery state remains
+-- server-owned so a browser cannot suppress or forge delivery bookkeeping.
+revoke update on public.notifications from authenticated;
+grant update (read_at) on public.notifications to authenticated;
