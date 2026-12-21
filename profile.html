@@ -1,72 +1,219 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Profile | DMA 26 Chat</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#091321;color:white;min-height:100vh}
-header{padding:20px 7%;background:#13243a;border-bottom:1px solid #293d57;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:23px;font-weight:bold;color:#48d6b5}
-.logo span{color:white}
-header a{color:#48d6b5;text-decoration:none}
-.container{max-width:650px;margin:35px auto;padding:20px}
-.card{background:#13243a;border:1px solid #293d57;border-radius:17px;padding:25px;margin-bottom:20px}
-h1{margin-bottom:10px}
-.subtitle{color:#aabbd0;line-height:1.6;margin-bottom:25px}
+
+body{
+  font-family:Arial,sans-serif;
+  background:#f0f2f5;
+  color:#111b21;
+  min-height:100vh;
+}
+
+header{
+  background:#075e54;
+  color:white;
+  padding:17px 6%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+}
+
+.logo{font-size:22px;font-weight:bold}
+.logo span{color:#b9f5d0}
+
+header a{
+  color:white;
+  text-decoration:none;
+  font-size:14px;
+}
+
+.container{
+  max-width:650px;
+  margin:30px auto;
+  padding:15px;
+}
+
+h1{font-size:25px;margin-bottom:8px}
+
+.subtitle{
+  color:#667781;
+  line-height:1.5;
+  margin-bottom:22px;
+}
+
+.card{
+  background:white;
+  border-radius:14px;
+  padding:25px;
+  box-shadow:0 2px 8px #00000012;
+}
+
 .avatar-area{text-align:center;margin-bottom:25px}
-.avatar{width:115px;height:115px;border-radius:50%;background:linear-gradient(135deg,#48d6b5,#3479c9);display:flex;align-items:center;justify-content:center;font-size:35px;font-weight:bold;color:#071a20;margin:auto auto 15px;overflow:hidden}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.upload{color:#48d6b5;cursor:pointer;font-size:14px}
+
+.avatar{
+  width:120px;
+  height:120px;
+  border-radius:50%;
+  background:#d9fdd3;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:35px;
+  font-weight:bold;
+  color:#075e54;
+  margin:0 auto 13px;
+  overflow:hidden;
+}
+
+.avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.upload{
+  color:#008f70;
+  cursor:pointer;
+  font-size:14px;
+  font-weight:bold;
+}
+
 .upload input{display:none}
-label{display:block;margin:17px 0 8px;font-size:14px}
-input,textarea{width:100%;padding:14px;border:1px solid #354d69;border-radius:9px;background:#091728;color:white;font-size:14px;outline:none}
-input:focus,textarea:focus{border-color:#48d6b5}
-textarea{min-height:85px;resize:vertical}
-.private{color:#9eafc4;font-size:12px;margin-top:7px;line-height:1.5}
-button{width:100%;padding:15px;background:#48d6b5;color:#071a20;border:0;border-radius:10px;font-weight:bold;font-size:15px;margin-top:23px;cursor:pointer}
-#notice{color:#48d6b5;margin-top:15px;font-size:13px}
-footer{text-align:center;color:#8292aa;padding:25px}
+
+label{
+  display:block;
+  margin:18px 0 8px;
+  font-size:14px;
+  font-weight:bold;
+}
+
+input,textarea{
+  width:100%;
+  padding:14px;
+  border:1px solid #d5dadd;
+  border-radius:9px;
+  background:white;
+  color:#111b21;
+  font-size:15px;
+  outline:none;
+}
+
+input:focus,textarea:focus{border-color:#00a884}
+
+textarea{min-height:90px;resize:vertical}
+
+.private{
+  color:#667781;
+  font-size:12px;
+  line-height:1.5;
+  margin-top:6px;
+}
+
+button{
+  width:100%;
+  padding:15px;
+  background:#008f70;
+  color:white;
+  border:0;
+  border-radius:9px;
+  font-weight:bold;
+  font-size:15px;
+  margin-top:23px;
+  cursor:pointer;
+}
+
+button:disabled{opacity:.6;cursor:wait}
+
+#notice{
+  margin-top:15px;
+  font-size:13px;
+  line-height:1.5;
+}
+
+footer{
+  text-align:center;
+  color:#667781;
+  padding:25px;
+  font-size:13px;
+}
+
+@media(max-width:500px){
+  header{padding:15px}
+  .container{margin:15px auto}
+  .card{padding:18px}
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<div class="logo">DMA 26 <span>CHAT</span></div>
-<a href="chat.html">← Back to Chats</a>
+  <div class="logo">DMA 26 <span>CHAT</span></div>
+  <a href="chat.html">← Back to Chats</a>
 </header>
 
 <main class="container">
+
 <h1>My Profile</h1>
-<p class="subtitle">Manage how other people see you on DMA 26 Chat.</p>
+<p class="subtitle">
+Manage your profile and choose how other people see you on DMA 26 Chat.
+</p>
 
 <section class="card">
+
 <div class="avatar-area">
-<div class="avatar" id="avatar">ME</div>
-<label class="upload">
-Change profile picture
-<input type="file" id="photo" accept="image/*">
-</label>
+  <div class="avatar" id="avatar">ME</div>
+
+  <label class="upload">
+    Change profile picture
+    <input type="file" id="photo" accept="image/*">
+  </label>
 </div>
 
 <form id="profileForm">
-<label for="nickname">Public nickname</label>
-<input id="nickname" type="text" placeholder="Choose your nickname" value="my_nickname" required>
-<p class="private">Other users can see and search this nickname.</p>
 
-<label for="bio">About me</label>
-<textarea id="bio" placeholder="Tell people something about yourself..."></textarea>
+  <label for="nickname">Public nickname</label>
+  <input id="nickname" type="text"
+         placeholder="Choose your nickname"
+         maxlength="30" required>
 
-<label for="realName">Real name</label>
-<input id="realName" type="text" placeholder="Your real name">
-<p class="private">Your real name is private and must not appear on your public profile.</p>
+  <p class="private">
+    Other users can search for you using this nickname.
+  </p>
 
-<label for="email">Private email address</label>
-<input id="email" type="email" placeholder="Your email address">
-<p class="private">Your email is private. It must not be displayed publicly.</p>
+  <label for="bio">About me</label>
+  <textarea id="bio" maxlength="300"
+    placeholder="Tell people something about yourself..."></textarea>
 
-<button type="submit">Save Profile Changes</button>
-<p id="notice"></p>
+  <label for="realName">Real name</label>
+  <input id="realName" type="text"
+         maxlength="100" placeholder="Your real name">
+
+  <p class="private">
+    Your real name is private and will not appear on your public profile.
+  </p>
+
+  <label for="email">Account email</label>
+  <input id="email" type="email" readonly>
+
+  <p class="private">
+    Your email is private and cannot be changed here.
+  </p>
+
+  <button type="submit" id="saveButton">Save Profile Changes</button>
+
+  <p id="notice" role="status"></p>
+
 </form>
 </section>
 </main>
@@ -74,33 +221,251 @@ Change profile picture
 <footer>© 2026 DMA 26 Chat</footer>
 
 <script>
-const photo=document.getElementById("photo");
-const avatar=document.getElementById("avatar");
+const SUPABASE_URL = "https://yfjvqxnrohqxyghbytfn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_zYrO-tjmnhybxD_N_E0svg_ZP5hgZuX";
 
-photo.addEventListener("change",function(){
- const file=this.files[0];
- if(!file)return;
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
- if(!file.type.startsWith("image/")){
-  alert("Please select an image.");
-  return;
- }
+const avatar = document.getElementById("avatar");
+const photo = document.getElementById("photo");
+const form = document.getElementById("profileForm");
+const notice = document.getElementById("notice");
+const saveButton = document.getElementById("saveButton");
 
- const reader=new FileReader();
- reader.onload=()=>{
-  const img=document.createElement("img");
-  img.src=reader.result;
-  img.alt="Profile picture preview";
-  avatar.replaceChildren(img);
- };
- reader.readAsDataURL(file);
+let currentUser = null;
+let selectedPhoto = null;
+let currentAvatarUrl = "";
+
+function showNotice(message, success = false) {
+  notice.textContent = message;
+  notice.style.color = success ? "#008f70" : "#d93025";
+}
+
+function showAvatar(url, nickname = "") {
+  avatar.replaceChildren();
+
+  if (url) {
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = "Profile picture";
+    avatar.appendChild(img);
+  } else {
+    avatar.textContent =
+      nickname.trim().charAt(0).toUpperCase() || "ME";
+  }
+}
+
+async function loadProfile() {
+  showNotice("Loading your profile...", true);
+
+  const { data: authData, error: authError } =
+    await supabase.auth.getUser();
+
+  if (authError || !authData.user) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  currentUser = authData.user;
+
+  document.getElementById("email").value =
+    currentUser.email || "";
+
+  const { data: profile, error: profileError } =
+    await supabase
+      .from("profiles")
+      .select("nickname,bio,avatar_url")
+      .eq("id", currentUser.id)
+      .maybeSingle();
+
+  if (profileError) {
+    showNotice("Could not load your public profile: " +
+      profileError.message);
+    return;
+  }
+
+  if (profile) {
+    document.getElementById("nickname").value =
+      profile.nickname || "";
+
+    document.getElementById("bio").value =
+      profile.bio || "";
+
+    currentAvatarUrl = profile.avatar_url || "";
+  }
+
+  const { data: privateProfile, error: privateError } =
+    await supabase
+      .from("private_profiles")
+      .select("real_name")
+      .eq("id", currentUser.id)
+      .maybeSingle();
+
+  if (privateError) {
+    showNotice("Your public profile loaded, but private profile " +
+      "details could not be loaded: " + privateError.message);
+  } else if (privateProfile) {
+    document.getElementById("realName").value =
+      privateProfile.real_name || "";
+  }
+
+  showAvatar(
+    currentAvatarUrl,
+    document.getElementById("nickname").value
+  );
+
+  if (!privateError) {
+    showNotice("Your profile is ready.", true);
+  }
+}
+
+photo.addEventListener("change", function() {
+  const file = this.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    showNotice("Please select a valid image.");
+    this.value = "";
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    showNotice("Please choose an image smaller than 5 MB.");
+    this.value = "";
+    return;
+  }
+
+  selectedPhoto = file;
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    showAvatar(reader.result,
+      document.getElementById("nickname").value);
+  };
+
+  reader.readAsDataURL(file);
 });
 
-document.getElementById("profileForm").addEventListener("submit",function(e){
- e.preventDefault();
- document.getElementById("notice").textContent=
- "Profile preview updated on this page. Permanent saving and private account storage will be connected to the database later.";
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  if (!currentUser) return;
+
+  const nickname =
+    document.getElementById("nickname").value.trim();
+
+  const bio =
+    document.getElementById("bio").value.trim();
+
+  const realName =
+    document.getElementById("realName").value.trim();
+
+  if (!nickname) {
+    showNotice("Please enter a nickname.");
+    return;
+  }
+
+  if (nickname.length < 3) {
+    showNotice("Your nickname must contain at least 3 characters.");
+    return;
+  }
+
+  if (/\s/.test(nickname)) {
+    showNotice("Please use a nickname without spaces.");
+    return;
+  }
+
+  saveButton.disabled = true;
+  saveButton.textContent = "Saving...";
+  showNotice("Saving your profile...", true);
+
+  try {
+    let avatarUrl = currentAvatarUrl;
+
+    if (selectedPhoto) {
+      const extension =
+        selectedPhoto.name.split(".").pop().toLowerCase();
+
+      const allowedExtensions = ["jpg","jpeg","png","webp","gif"];
+
+      if (!allowedExtensions.includes(extension)) {
+        throw new Error("Please use a JPG, PNG, WEBP or GIF image.");
+      }
+
+      // Each user's pictures are stored inside their own folder.
+      const filePath =
+        currentUser.id + "/avatar-" + Date.now() + "." + extension;
+
+      const { error: uploadError } = await supabase.storage
+        .from("profile-pictures")
+        .upload(filePath, selectedPhoto, {
+          cacheControl: "3600",
+          upsert: false
+        });
+
+      if (uploadError) {
+        throw new Error("Picture upload failed: " +
+          uploadError.message);
+      }
+
+      const { data: publicData } = supabase.storage
+        .from("profile-pictures")
+        .getPublicUrl(filePath);
+
+      avatarUrl = publicData.publicUrl;
+    }
+
+    const { error: publicError } = await supabase
+      .from("profiles")
+      .update({
+        nickname: nickname,
+        bio: bio,
+        avatar_url: avatarUrl
+      })
+      .eq("id", currentUser.id);
+
+    if (publicError) {
+      throw new Error("Public profile could not be saved: " +
+        publicError.message);
+    }
+
+    const { error: privateError } = await supabase
+      .from("private_profiles")
+      .upsert({
+        id: currentUser.id,
+        real_name: realName
+      }, {
+        onConflict: "id"
+      });
+
+    if (privateError) {
+      throw new Error("Public profile saved, but private name " +
+        "could not be saved: " + privateError.message);
+    }
+
+    currentAvatarUrl = avatarUrl;
+    selectedPhoto = null;
+    photo.value = "";
+
+    showAvatar(currentAvatarUrl, nickname);
+
+    showNotice("Your profile has been saved successfully!", true);
+
+  } catch (error) {
+    showNotice(error.message || "Something went wrong while saving.");
+  } finally {
+    saveButton.disabled = false;
+    saveButton.textContent = "Save Profile Changes";
+  }
 });
+
+loadProfile();
 </script>
+
 </body>
 </html>
