@@ -192,3 +192,177 @@ begin
     alter publication supabase_realtime add table public.statuses;
   end if;
 end $$;
+
+
+-- Group administration RPCs. The existing group-creation trigger makes the
+-- conversation creator its first administrator; these functions keep all
+-- membership/admin changes behind server-side authorization checks.
+create or replace function public.dma26_group_admin_action(
+  target_conversation uuid,
+  target_user uuid,
+  action text
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  actor uuid := auth.uid();
+  admin_count integer;
+begin
+  if actor is null then
+    raise exception 'You must be signed in.';
+  end if;
+
+  if not exists (
+    select 1 from public.conversations c
+    where c.id = target_conversation and c.is_group = true
+  ) then
+    raise exception 'Group not found.';
+  end if;
+
+  if not exists (
+    select 1 from public.group_admins ga
+    where ga.conversation_id = target_conversation and ga.user_id = actor
+  ) then
+    raise exception 'Only group admins can perform this action.';
+  end if;
+
+  if target_user is null then
+    raise exception 'Select a group member.';
+  end if;
+
+  if action = 'add' then
+    insert into public.conversation_members(conversation_id, user_id)
+    values (target_conversation, target_user)
+    on conflict do nothing;
+  elsif action = 'remove' then
+    if target_user = actor then
+      raise exception 'Use Leave Group to remove yourself.';
+    end if;
+    delete from public.group_admins
+    where conversation_id = target_conversation and user_id = target_user;
+    delete from public.conversation_members
+    where conversation_id = target_conversation and user_id = target_user;
+  elsif action = 'promote' then
+    if not exists (
+      select 1 from public.conversation_members cm
+      where cm.conversation_id = target_conversation and cm.user_id = target_user
+    ) then
+      raise exception 'That person is not a group member.';
+    end if;
+    insert into public.group_admins(conversation_id, user_id)
+    values (target_conversation, target_user)
+    on conflict do nothing;
+  elsif action = 'demote' then
+    select count(*) into admin_count
+    from public.group_admins
+    where conversation_id = target_conversation;
+    if admin_count <= 1 then
+      raise exception 'A group must keep at least one administrator.';
+    end if;
+    delete from public.group_admins
+    where conversation_id = target_conversation and user_id = target_user;
+  else
+    raise exception 'Unsupported group administration action.';
+  end if;
+end;
+$$;
+
+create or replace function public.dma26_rename_group(
+  target_conversation uuid,
+  new_group_name text
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'You must be signed in.';
+  end if;
+  if nullif(trim(new_group_name), '') is null or length(trim(new_group_name)) > 60 then
+    raise exception 'Group name must contain 1 to 60 characters.';
+  end if;
+  if not exists (
+    select 1 from public.group_admins ga
+    join public.conversations c on c.id = ga.conversation_id
+    where ga.conversation_id = target_conversation
+      and ga.user_id = auth.uid() and c.is_group = true
+  ) then
+    raise exception 'Only group admins can rename this group.';
+  end if;
+  update public.conversations
+  set group_name = trim(new_group_name)
+  where id = target_conversation and is_group = true;
+end;
+$$;
+
+create or replace function public.dma26_leave_group(target_conversation uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  actor uuid := auth.uid();
+  admin_count integer;
+begin
+  if actor is null then
+    raise exception 'You must be signed in.';
+  end if;
+  if not exists (
+    select 1 from public.conversation_members cm
+    join public.conversations c on c.id = cm.conversation_id
+    where cm.conversation_id = target_conversation
+      and cm.user_id = actor and c.is_group = true
+  ) then
+    raise exception 'You are not a member of this group.';
+  end if;
+  select count(*) into admin_count
+  from public.group_admins where conversation_id = target_conversation;
+  if exists (
+    select 1 from public.group_admins
+    where conversation_id = target_conversation and user_id = actor
+  ) and admin_count <= 1 then
+    raise exception 'Promote another administrator before leaving this group.';
+  end if;
+  delete from public.group_admins
+  where conversation_id = target_conversation and user_id = actor;
+  delete from public.conversation_members
+  where conversation_id = target_conversation and user_id = actor;
+end;
+$$;
+
+create or replace function public.dma26_delete_group(target_conversation uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'You must be signed in.';
+  end if;
+  if not exists (
+    select 1 from public.group_admins ga
+    join public.conversations c on c.id = ga.conversation_id
+    where ga.conversation_id = target_conversation
+      and ga.user_id = auth.uid() and c.is_group = true
+  ) then
+    raise exception 'Only a group admin can delete this group.';
+  end if;
+  delete from public.conversations where id = target_conversation and is_group = true;
+end;
+$$;
+
+revoke all on function public.dma26_group_admin_action(uuid, uuid, text) from public;
+revoke all on function public.dma26_rename_group(uuid, text) from public;
+revoke all on function public.dma26_leave_group(uuid) from public;
+revoke all on function public.dma26_delete_group(uuid) from public;
+grant execute on function public.dma26_group_admin_action(uuid, uuid, text) to authenticated;
+grant execute on function public.dma26_rename_group(uuid, text) to authenticated;
+grant execute on function public.dma26_leave_group(uuid) to authenticated;
+grant execute on function public.dma26_delete_group(uuid) to authenticated;
