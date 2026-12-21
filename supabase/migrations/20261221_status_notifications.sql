@@ -114,8 +114,8 @@ for each row execute function public.dma26_notify_new_message();
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('status-media','status-media',false,52428800,
-        array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','audio/mpeg','audio/mp4','audio/ogg'])
-on conflict (id) do update set public = false, file_size_limit = 52428800;
+        array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','audio/mpeg','audio/mp4','audio/ogg','audio/webm','audio/wav','audio/aac','audio/3gpp','audio/x-m4a'])
+on conflict (id) do update set public = false, file_size_limit = 52428800, allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "Users upload own status media" on storage.objects;
 create policy "Users upload own status media"
