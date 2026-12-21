@@ -493,3 +493,82 @@ with check (
     )
   )
 );
+
+
+-- Ensure every newly created group starts with its creator as an administrator.
+create or replace function public.dma26_make_group_creator_admin()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.is_group = true and new.created_by is not null then
+    insert into public.group_admins(conversation_id, user_id)
+    values (new.id, new.created_by)
+    on conflict do nothing;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists dma26_group_creator_admin on public.conversations;
+create trigger dma26_group_creator_admin
+after insert on public.conversations
+for each row execute function public.dma26_make_group_creator_admin();
+
+-- User reports are private to the reporting account and can be reviewed by
+-- project operators through the Supabase dashboard, never by ordinary users.
+create table if not exists public.user_reports (
+  id uuid primary key default gen_random_uuid(),
+  reporter_id uuid not null references auth.users(id) on delete cascade,
+  reported_user_id uuid not null references auth.users(id) on delete cascade,
+  reason text not null check (length(trim(reason)) between 3 and 500),
+  details text,
+  created_at timestamptz not null default now(),
+  status text not null default 'open' check (status in ('open','reviewing','resolved','dismissed')),
+  constraint user_reports_no_self check (reporter_id <> reported_user_id)
+);
+create index if not exists user_reports_created_idx on public.user_reports(created_at desc);
+alter table public.user_reports enable row level security;
+drop policy if exists "Users can create their own reports" on public.user_reports;
+create policy "Users can create their own reports"
+on public.user_reports for insert to authenticated
+with check (reporter_id = auth.uid() and reporter_id <> reported_user_id);
+drop policy if exists "Users can view their own reports" on public.user_reports;
+create policy "Users can view their own reports"
+on public.user_reports for select to authenticated
+using (reporter_id = auth.uid());
+
+create or replace function public.dma26_report_user(
+  target_user uuid,
+  report_reason text,
+  report_details text default null
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  report_id uuid;
+begin
+  if auth.uid() is null then raise exception 'You must be signed in.'; end if;
+  if target_user is null or target_user = auth.uid() then
+    raise exception 'You cannot report this account.';
+  end if;
+  if nullif(trim(report_reason), '') is null or length(trim(report_reason)) > 500 then
+    raise exception 'Choose a valid report reason.';
+  end if;
+  if report_details is not null and length(report_details) > 2000 then
+    raise exception 'Report details must be 2,000 characters or fewer.';
+  end if;
+  insert into public.user_reports(reporter_id, reported_user_id, reason, details)
+  values (auth.uid(), target_user, trim(report_reason), nullif(trim(report_details), ''))
+  returning id into report_id;
+  return report_id;
+end;
+$$;
+
+revoke all on function public.dma26_report_user(uuid, text, text) from public;
+grant execute on function public.dma26_report_user(uuid, text, text) to authenticated;
