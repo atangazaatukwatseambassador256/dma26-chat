@@ -577,6 +577,113 @@ revoke all on function public.dma26_report_user(uuid, text, text) from public;
 grant execute on function public.dma26_report_user(uuid, text, text) to authenticated;
 
 
+-- Contacts are directional: only a row owned by the receiving user counts.
+create or replace function public.dma26_users_are_contacts(user_a uuid, user_b uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.contacts c
+    where c.user_id = user_a and c.contact_id = user_b
+  );
+$$;
+revoke all on function public.dma26_users_are_contacts(uuid, uuid) from public;
+revoke all on function public.dma26_users_are_contacts(uuid, uuid) from authenticated;
+
+create or replace function public.dma26_conversation_restricts_sender(
+  target_conversation uuid,
+  actor uuid
+)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  recipient uuid;
+  message_rule text;
+begin
+  if actor is null or actor <> auth.uid() then return true; end if;
+  for recipient in
+    select cm.user_id
+    from public.conversation_members cm
+    join public.conversations c on c.id = cm.conversation_id
+    where cm.conversation_id = target_conversation
+      and cm.user_id <> actor
+      and c.is_group = false
+  loop
+    select lower(coalesce(up.preferences ->> 'whoCanMessage','everyone'))
+      into message_rule
+    from public.user_preferences up
+    where up.user_id = recipient;
+    message_rule := coalesce(message_rule,'everyone');
+    if message_rule = 'nobody' then return true; end if;
+    if message_rule = 'my contacts'
+       and not public.dma26_users_are_contacts(recipient,actor) then
+      return true;
+    end if;
+  end loop;
+  return false;
+end;
+$$;
+revoke all on function public.dma26_conversation_restricts_sender(uuid, uuid) from public;
+grant execute on function public.dma26_conversation_restricts_sender(uuid, uuid) to authenticated;
+
+create or replace function public.dma26_can_view_profile_photo(owner_user uuid, viewer_user uuid)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  visibility text;
+begin
+  if viewer_user is null or viewer_user <> auth.uid() or owner_user is null then
+    return false;
+  end if;
+  if owner_user = viewer_user then return true; end if;
+  select coalesce(up.preferences ->> 'profilePicture','Everyone')
+    into visibility
+  from public.user_preferences up
+  where up.user_id = owner_user;
+  visibility := lower(coalesce(visibility,'everyone'));
+  if visibility = 'nobody' then return false; end if;
+  if visibility = 'my contacts' then
+    return public.dma26_users_are_contacts(owner_user,viewer_user);
+  end if;
+  return true;
+end;
+$$;
+revoke all on function public.dma26_can_view_profile_photo(uuid, uuid) from public;
+grant execute on function public.dma26_can_view_profile_photo(uuid, uuid) to authenticated;
+
+update storage.buckets set public = false where id = 'profile-pictures';
+drop policy if exists "DMA26 authenticated profile photo read" on storage.objects;
+create policy "DMA26 authenticated profile photo read"
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'profile-pictures'
+  and public.dma26_can_view_profile_photo(
+    nullif((storage.foldername(name))[1],'')::uuid,
+    auth.uid()
+  )
+);
+drop policy if exists "DMA26 restrict profile photo visibility" on storage.objects;
+create policy "DMA26 restrict profile photo visibility"
+on storage.objects as restrictive for select to public
+using (
+  bucket_id <> 'profile-pictures'
+  or public.dma26_can_view_profile_photo(
+    nullif((storage.foldername(name))[1],'')::uuid,
+    auth.uid()
+  )
+);
+
 create or replace function public.dma26_can_receive_direct_call(sender_user uuid)
 returns boolean
 language plpgsql
