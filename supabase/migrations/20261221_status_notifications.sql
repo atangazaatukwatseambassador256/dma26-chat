@@ -754,3 +754,15 @@ using (
     auth.uid()
   )
 );
+
+
+drop policy if exists "DMA26 restrict profile photo visibility" on storage.objects;
+create policy "DMA26 restrict profile photo visibility"
+on storage.objects as restrictive for select to authenticated
+using (
+  bucket_id <> 'profile-pictures'
+  or public.dma26_can_view_profile_photo(
+    nullif((storage.foldername(name))[1],'')::uuid,
+    auth.uid()
+  )
+);
