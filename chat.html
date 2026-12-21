@@ -49,7 +49,7 @@ button,input{font:inherit}button{cursor:pointer}
 .message{position:relative;max-width:75%;min-width:90px;padding:9px 11px 7px;border-radius:9px;line-height:1.45;font-size:14px;overflow-wrap:anywhere;color:#111b21;box-shadow:0 1px 1px #0001}
 .received{background:white;align-self:flex-start;border-top-left-radius:2px}
 .sent{background:#d9fdd3;align-self:flex-end;border-top-right-radius:2px}
-.message-time{display:flex;justify-content:flex-end;align-items:center;gap:5px;font-size:10px;color:#667781;margin-top:5px}
+.message-time{display:flex;justify-content:flex-end;align-items:center;gap:5px;font-size:10px;color:#667781;margin-top:5px}\n.read-tick{font-weight:bold;color:#667781;letter-spacing:-2px}.read-tick.read{color:#34a9d2}
 .message-media{display:block;max-width:100%;max-height:340px;border-radius:7px;margin-top:3px}
 .message video{width:100%;max-width:420px;background:#111}
 .file-link{display:flex;align-items:center;gap:10px;padding:12px;background:#ffffff80;border-radius:8px;color:#075e54;text-decoration:none;min-width:180px;overflow-wrap:anywhere}
@@ -173,6 +173,11 @@ const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHA
 let currentUser=null;
 let currentConversation=null;
 let messageSubscription=null;
+let readSubscription=null;
+let typingSubscription=null;
+let typingTimeout=null;
+let typingUsers=new Set();
+let readReceipts=new Map();
 let onlineChannel=null;
 let onlineUsers=new Set();
 let conversations=[];
@@ -387,6 +392,9 @@ function renderConversationList(){
 }
 
 async function openConversation(conversation){
+ await stopTyping();
+ if(readSubscription){await supabaseClient.removeChannel(readSubscription);readSubscription=null;}
+ if(typingSubscription){await supabaseClient.removeChannel(typingSubscription);typingSubscription=null;}
  currentConversation=conversation;
  renderConversationList();
  document.getElementById("chatName").textContent=conversation.displayTitle;
@@ -403,11 +411,103 @@ async function openConversation(conversation){
  }
  await loadMessages(conversation.id);
  subscribeToMessages(conversation.id);
+ subscribeToReadReceipts(conversation.id);
+ subscribeToTyping(conversation.id);
  messageInput.focus();
 }
 
 function formatTime(value){
  return new Date(value).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+}
+
+/* READ RECEIPTS */
+function updateMessageTicks(messageId){
+ const messageElement=messagesElement.querySelector('[data-message-id="'+messageId+'"]');
+ if(!messageElement||!currentUser)return;
+ const tick=messageElement.querySelector(".read-tick");
+ if(!tick)return;
+ const readers=readReceipts.get(messageId)||new Set();
+ const others=(currentConversation?.members||[]).filter(member=>member.user_id!==currentUser.id);
+ const fullyRead=others.length>0&&others.every(member=>readers.has(member.user_id));
+ tick.textContent=fullyRead?"✓✓":"✓";
+ tick.classList.toggle("read",fullyRead);
+ tick.title=fullyRead?"Read by all other members":"Sent";
+}
+function updateAllMessageTicks(){
+ messagesElement.querySelectorAll(".message.sent[data-message-id]").forEach(el=>updateMessageTicks(el.dataset.messageId));
+}
+async function markMessagesRead(messages){
+ if(!currentUser||!messages?.length)return;
+ const incoming=messages.filter(message=>message.sender_id!==currentUser.id);
+ if(!incoming.length)return;
+ const ids=incoming.map(message=>message.id);
+ const {data:existing,error}=await supabaseClient.from("message_reads")
+  .select("message_id").eq("user_id",currentUser.id).in("message_id",ids);
+ if(error){showNotice("Could not update read receipts: "+error.message,true);return;}
+ const known=new Set((existing||[]).map(row=>row.message_id));
+ const missing=ids.filter(id=>!known.has(id));
+ if(missing.length){
+  const {error:insertError}=await supabaseClient.from("message_reads").insert(
+   missing.map(messageId=>({message_id:messageId,user_id:currentUser.id}))
+  );
+  if(insertError&&insertError.code!=="23505"){
+   showNotice("Could not mark messages as read: "+insertError.message,true);return;
+  }
+ }
+ for(const id of ids){
+  if(!readReceipts.has(id))readReceipts.set(id,new Set());
+  readReceipts.get(id).add(currentUser.id);
+ }
+}
+async function loadReadReceipts(messages){
+ readReceipts=new Map();
+ const ids=(messages||[]).map(message=>message.id);
+ if(!ids.length)return;
+ const {data,error}=await supabaseClient.from("message_reads").select("message_id,user_id").in("message_id",ids);
+ if(error){showNotice("Read receipts unavailable: "+error.message,true);return;}
+ for(const row of data||[]){
+  if(!readReceipts.has(row.message_id))readReceipts.set(row.message_id,new Set());
+  readReceipts.get(row.message_id).add(row.user_id);
+ }
+}
+function subscribeToReadReceipts(conversationId){
+ readSubscription=supabaseClient.channel("message-reads-"+conversationId)
+ .on("postgres_changes",{event:"INSERT",schema:"public",table:"message_reads"},payload=>{
+  const row=payload.new;
+  if(!row?.message_id||!row?.user_id)return;
+  if(!readReceipts.has(row.message_id))readReceipts.set(row.message_id,new Set());
+  readReceipts.get(row.message_id).add(row.user_id);
+  updateMessageTicks(row.message_id);
+ }).subscribe();
+}
+
+/* TYPING INDICATORS */
+function showTypingUsers(){
+ const names=(currentConversation?.members||[])
+  .filter(member=>typingUsers.has(member.user_id)&&member.user_id!==currentUser?.id)
+  .map(member=>member.nickname||"Someone");
+ if(names.length)showNotice(names.length===1?names[0]+" is typing...":names.slice(0,2).join(", ")+" are typing...");
+ else if(notice.textContent.includes("typing"))showNotice("");
+}
+function sendTypingState(isTyping){
+ if(!typingSubscription||!currentUser||!currentConversation)return;
+ typingSubscription.send({type:"broadcast",event:"typing",payload:{
+  user_id:currentUser.id,nickname:document.getElementById("myNickname").textContent||"Someone",typing:isTyping
+ }});
+}
+async function stopTyping(){
+ if(typingTimeout)clearTimeout(typingTimeout);
+ typingTimeout=null;
+ sendTypingState(false);
+}
+function subscribeToTyping(conversationId){
+ typingUsers.clear();
+ typingSubscription=supabaseClient.channel("typing-"+conversationId,{config:{broadcast:{self:false}}});
+ typingSubscription.on("broadcast",{event:"typing"},({payload})=>{
+  if(!payload?.user_id||payload.user_id===currentUser?.id)return;
+  if(payload.typing)typingUsers.add(payload.user_id);else typingUsers.delete(payload.user_id);
+  showTypingUsers();
+ }).subscribe();
 }
 
 /* CREATE A SIGNED LINK FOR PRIVATE CHAT MEDIA */
@@ -428,7 +528,13 @@ async function renderMessage(message){
  element.appendChild(content);
  const time=document.createElement("div");
  time.className="message-time";
- time.textContent=formatTime(message.created_at);
+ const timeLabel=document.createElement("span");
+ timeLabel.textContent=formatTime(message.created_at);
+ time.appendChild(timeLabel);
+ if(message.sender_id===currentUser.id){
+  const tick=document.createElement("span");
+  tick.className="read-tick";tick.textContent="✓";time.appendChild(tick);
+ }
  element.appendChild(time);
  messagesElement.appendChild(element);
 
@@ -495,10 +601,15 @@ async function loadMessages(conversationId){
  if(error){messagesElement.textContent="Could not load messages: "+error.message;return;}
  messagesElement.innerHTML="";
  if(!data?.length){
+  readReceipts=new Map();
   messagesElement.innerHTML='<div class="empty"><h2>Say hello!</h2>No messages yet. Send the first message.</div>';
   return;
  }
+ await loadReadReceipts(data);
+ await markMessagesRead(data);
+ if(currentConversation?.id!==conversationId)return;
  data.forEach(message=>renderMessage(message));
+ updateAllMessageTicks();
  scrollMessages();
 }
 function subscribeToMessages(conversationId){
@@ -513,6 +624,7 @@ function subscribeToMessages(conversationId){
    if(messagesElement.querySelector(".empty"))messagesElement.innerHTML="";
    renderMessage(message);scrollMessages();
   }
+  if(document.visibilityState==="visible")markMessagesRead([message]);
  }).subscribe(status=>{
   if(status==="CHANNEL_ERROR")showNotice("Live connection failed. Please refresh.",true);
  });
@@ -520,8 +632,18 @@ function subscribeToMessages(conversationId){
 function scrollMessages(){messagesElement.scrollTop=messagesElement.scrollHeight;}
 
 /* SEND TEXT MESSAGES */
+messageInput.addEventListener("input",()=>{
+ if(!currentConversation)return;
+ if(messageInput.value.trim()){
+  sendTypingState(true);
+  if(typingTimeout)clearTimeout(typingTimeout);
+  typingTimeout=setTimeout(()=>sendTypingState(false),1800);
+ }else stopTyping();
+});
+messageInput.addEventListener("blur",stopTyping);
 document.getElementById("messageForm").addEventListener("submit",async event=>{
  event.preventDefault();
+ await stopTyping();
  const content=messageInput.value.trim();
  if(!content||!currentConversation||!currentUser||busy)return;
  busy=true;sendButton.disabled=true;
