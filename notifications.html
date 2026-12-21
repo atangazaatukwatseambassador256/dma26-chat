@@ -46,7 +46,7 @@ function render(){
 }
 async function load(){
  const {data,error}=await db.from('notifications').select('id,category,title,body,conversation_id,created_at,read_at').eq('user_id',me.id).order('created_at',{ascending:false}).limit(100);
- if(error){$('notificationList').innerHTML='<div class="empty">Could not load notifications: '+error.message+'<br>Apply the notification database migration if it has not been run.</div>';return;}
+ if(error){const box=document.createElement('div');box.className='empty';box.textContent='Could not load notifications: '+error.message+' — apply the notification database migration if it has not been run.';$('notificationList').replaceChildren(box);return;}
  items=data||[];render();
 }
 async function init(){
