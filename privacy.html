@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy & Security | DMA 26 Chat</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#091321;color:white;min-height:100vh}
+header{padding:20px 7%;background:#13243a;border-bottom:1px solid #293d57;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:bold;color:#48d6b5}
+.logo span{color:white}
+header a{color:#48d6b5;text-decoration:none}
+.container{max-width:750px;margin:35px auto;padding:20px}
+.subtitle{color:#aabbd0;margin:12px 0 25px;line-height:1.6}
+.card{background:#13243a;border:1px solid #293d57;border-radius:15px;padding:22px;margin-bottom:18px}
+h2{font-size:18px;color:#48d6b5;margin-bottom:17px}
+.setting{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:15px 0;border-bottom:1px solid #293d57}
+.setting:last-child{border-bottom:0}
+.setting strong{display:block;font-size:14px;margin-bottom:6px}
+.setting small{color:#9eafc4;line-height:1.5;display:block}
+select{padding:10px;background:#091728;color:white;border:1px solid #354d69;border-radius:8px;max-width:150px}
+.toggle{position:relative;width:48px;height:26px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#40516a;border-radius:30px;cursor:pointer;transition:.2s}
+.slider:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:white;border-radius:50%;transition:.2s}
+.toggle input:checked+.slider{background:#48d6b5}
+.toggle input:checked+.slider:before{transform:translateX(22px);background:#071a20}
+button{width:100%;padding:14px;background:#48d6b5;color:#071a20;border:0;border-radius:9px;font-weight:bold;cursor:pointer;margin-top:15px}
+.danger{background:#351d2b;border-color:#71344a}
+.danger h2{color:#ff829b}
+.danger button{background:#e45b78;color:white}
+#notice{color:#48d6b5;font-size:13px;margin-top:15px}
+footer{text-align:center;padding:25px;color:#8292aa}
+@media(max-width:500px){.setting{align-items:flex-start}.setting select{max-width:125px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">DMA 26 <span>CHAT</span></div>
+<a href="chat.html">← Back to Chats</a>
+</header>
+
+<main class="container">
+<h1>Privacy & Security</h1>
+<p class="subtitle">Choose how your information, activity and conversations should be protected.</p>
+
+<section class="card">
+<h2>Profile Privacy</h2>
+
+<div class="setting">
+<div><strong>Show my real name</strong><small>Your real name should remain private to other users.</small></div>
+<select id="realName">
+<option value="private">Private</option>
+</select>
+</div>
+
+<div class="setting">
+<div><strong>Show my email address</strong><small>Keep your registered email hidden from other users.</small></div>
+<select id="email">
+<option value="private">Private</option>
+</select>
+</div>
+
+<div class="setting">
+<div><strong>Who can see my profile picture?</strong><small>Control who can view your profile photo.</small></div>
+<select id="photo">
+<option>Everyone</option>
+<option>My contacts</option>
+<option>Nobody</option>
+</select>
+</div>
+</section>
+
+<section class="card">
+<h2>Activity & Messages</h2>
+
+<div class="setting">
+<div><strong>Show online status</strong><small>Let contacts see when you are online.</small></div>
+<label class="toggle"><input id="online" type="checkbox" checked><span class="slider"></span></label>
+</div>
+
+<div class="setting">
+<div><strong>Show last seen</strong><small>Allow contacts to see your last active time.</small></div>
+<label class="toggle"><input id="lastSeen" type="checkbox" checked><span class="slider"></span></label>
+</div>
+
+<div class="setting">
+<div><strong>Read receipts</strong><small>Allow blue double ticks when you read messages.</small></div>
+<label class="toggle"><input id="readReceipts" type="checkbox" checked><span class="slider"></span></label>
+</div>
+
+<div class="setting">
+<div><strong>Who can message me?</strong><small>Choose who can start a private conversation.</small></div>
+<select id="messages">
+<option>Everyone</option>
+<option>My contacts</option>
+<option>Nobody</option>
+</select>
+</div>
+</section>
+
+<section class="card">
+<h2>Account Security</h2>
+
+<div class="setting">
+<div><strong>Private password</strong><small>Use a strong password and never share it.</small></div>
+<a href="login.html" style="color:#48d6b5">Manage</a>
+</div>
+
+<div class="setting">
+<div><strong>Account recovery</strong><small>Recovery should verify control of your registered email.</small></div>
+<a href="forgot-password.html" style="color:#48d6b5">Open</a>
+</div>
+
+<div class="setting">
+<div><strong>Block unwanted users</strong><small>Blocked accounts should not message or contact you.</small></div>
+<a href="contacts.html" style="color:#48d6b5">Contacts</a>
+</div>
+</section>
+
+<section class="card danger">
+<h2>Danger Zone</h2>
+<div class="setting">
+<div><strong>Delete my account</strong><small>Account deletion must require identity verification and clear confirmation.</small></div>
+</div>
+<button type="button" onclick="alert('Account deletion will only be available after secure authentication is connected.')">Account Deletion Information</button>
+</section>
+
+<button id="save">Save Privacy Preferences</button>
+<p id="notice"></p>
+</main>
+
+<footer>© 2026 DMA 26 Chat</footer>
+
+<script>
+document.getElementById("save").addEventListener("click",function(){
+ const settings={
+  profilePicture:document.getElementById("photo").value,
+  onlineStatus:document.getElementById("online").checked,
+  lastSeen:document.getElementById("lastSeen").checked,
+  readReceipts:document.getElementById("readReceipts").checked,
+  whoCanMessage:document.getElementById("messages").value
+ };
+
+ document.getElementById("notice").textContent=
+ "Preferences preview updated. Permanent secure saving will be connected to your account database later.";
+});
+</script>
+</body>
+</html>
