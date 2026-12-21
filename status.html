@@ -17,7 +17,7 @@ button{border:0;background:#087f72;color:white;padding:12px 17px;border-radius:9
 #preview{display:none;max-width:100%;max-height:280px;margin-top:12px;border-radius:10px}.status-list{display:grid;gap:12px}.status-item{padding:15px;border:1px solid #e5ecea;border-radius:12px;display:flex;gap:12px;align-items:flex-start}
 .avatar{width:44px;height:44px;border-radius:50%;background:#d9fdd3;color:#075e54;display:grid;place-items:center;font-weight:bold;flex-shrink:0;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}
 .status-info{flex:1;min-width:0}.status-info small{display:block;color:#718187;margin-top:4px}.status-info p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;margin:9px 0}
-.status-media{display:block;max-width:100%;max-height:300px;border-radius:9px;margin-top:10px}.meta{font-size:11px;color:#83918f;margin-top:8px}#notice{font-size:13px;color:#087f72;margin-top:12px;min-height:18px}.error{color:#b42318!important}.empty{text-align:center;color:#758480;padding:25px}
+.status-media{display:block;max-width:100%;max-height:300px;border-radius:9px;margin-top:10px}.meta{font-size:11px;color:#83918f;margin-top:8px}.status-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}.status-tools button{padding:8px 11px;background:#fff0f0;color:#a52828;border:1px solid #f1cccc;font-size:12px}#notice{font-size:13px;color:#087f72;margin-top:12px;min-height:18px}.error{color:#b42318!important}.empty{text-align:center;color:#758480;padding:25px}
 </style>
 </head>
 <body>
@@ -76,6 +76,9 @@ async function loadStatuses(){
  const {data:statuses,error}=await db.from('statuses').select('id,user_id,text_content,media_path,media_type,audience,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(100);
  if(error){list.textContent='Could not load statuses: '+error.message+' (the status database setup may still need to be applied).';return;}
  if(!statuses?.length){list.innerHTML='<div class="empty">No active status updates yet. Share the first one.</div>';return;}
+ const statusIds=statuses.map(s=>s.id);
+ const {data:viewRows}=await db.from('status_views').select('status_id').in('status_id',statusIds);
+ const viewCounts=new Map();for(const row of viewRows||[])viewCounts.set(row.status_id,(viewCounts.get(row.status_id)||0)+1);
  const userIds=[...new Set(statuses.map(s=>s.user_id))];
  const {data:profiles}=await db.from('profiles').select('id,nickname,avatar_url').in('id',userIds);
  const byId=new Map((profiles||[]).map(p=>[p.id,p]));list.innerHTML='';
@@ -96,7 +99,20 @@ async function loadStatuses(){
     media.src=urlData.signedUrl;media.className='status-media';info.appendChild(media);
    }else info.appendChild(node('small','Media is unavailable.'));
   }
-  info.appendChild(node('div',status.user_id===me.id?(status.audience==='only_me'?'Private · Only you':'Visible to DMA 26 members'):''));
+  if(status.user_id===me.id){
+   const tools=document.createElement('div');tools.className='status-tools';
+   tools.appendChild(node('small',(viewCounts.get(status.id)||0)+' views'));
+   const remove=document.createElement('button');remove.type='button';remove.textContent='Delete status';
+   remove.addEventListener('click',async()=>{
+    if(!confirm('Delete this status update?'))return;
+    remove.disabled=true;remove.textContent='Deleting...';
+    const {error:deleteError}=await db.from('statuses').delete().eq('id',status.id).eq('user_id',me.id);
+    if(deleteError){say('Could not delete status: '+deleteError.message,true);remove.disabled=false;remove.textContent='Delete status';return;}
+    if(status.media_path)await db.storage.from('status-media').remove([status.media_path]);
+    await loadStatuses();say('Status deleted.');
+   });tools.appendChild(remove);info.appendChild(tools);
+   info.appendChild(node('div',status.audience==='only_me'?'Private · Only you':'Visible to DMA 26 members'));
+  }
   card.append(avatar,info);list.appendChild(card);
   if(status.user_id!==me.id){const {error:viewError}=await db.from('status_views').insert({status_id:status.id,viewer_id:me.id});if(viewError&&viewError.code!=='23505')console.warn('Status view not recorded',viewError.message);}
  }
