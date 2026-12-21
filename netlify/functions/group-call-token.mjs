@@ -32,16 +32,17 @@ export default async function groupCallToken(request) {
     }
 
     const headers = { apikey: serviceKey, Authorization: "Bearer " + serviceKey };
-    const [conversationResponse, membershipResponse, profileResponse] = await Promise.all([
+    const [conversationResponse, membershipResponse, profileResponse, membersResponse] = await Promise.all([
       fetch(base + "/rest/v1/conversations?id=eq." + encodeURIComponent(conversationId) + "&select=id,is_group", { headers }),
       fetch(base + "/rest/v1/conversation_members?conversation_id=eq." + encodeURIComponent(conversationId) + "&user_id=eq." + encodeURIComponent(user.id) + "&select=user_id", { headers }),
-      fetch(base + "/rest/v1/profiles?id=eq." + encodeURIComponent(user.id) + "&select=nickname", { headers })
+      fetch(base + "/rest/v1/profiles?id=eq." + encodeURIComponent(user.id) + "&select=nickname", { headers }),
+      fetch(base + "/rest/v1/conversation_members?conversation_id=eq." + encodeURIComponent(conversationId) + "&select=user_id", { headers })
     ]);
-    if (!conversationResponse.ok || !membershipResponse.ok || !profileResponse.ok) {
+    if (!conversationResponse.ok || !membershipResponse.ok || !profileResponse.ok || !membersResponse.ok) {
       throw new Error("Could not verify group membership.");
     }
-    const [conversations, memberships, profiles] = await Promise.all([
-      conversationResponse.json(), membershipResponse.json(), profileResponse.json()
+    const [conversations, memberships, profiles, members] = await Promise.all([
+      conversationResponse.json(), membershipResponse.json(), profileResponse.json(), membersResponse.json()
     ]);
     if (!conversations[0]?.is_group || !memberships.length) {
       return json(403, { error: "Only current members of this group can join its call." });
@@ -61,6 +62,22 @@ export default async function groupCallToken(request) {
       canSubscribe: true,
       canPublishData: true
     });
+    const mode = body.mode === "video" ? "video" : "audio";
+    const notifications = (members || []).filter(member => member.user_id !== user.id).map(member => ({
+      user_id: member.user_id,
+      category: "calls",
+      title: "Group call started",
+      body: nickname + " started a " + mode + " group call. Tap to join.",
+      conversation_id: conversationId
+    }));
+    if (notifications.length) {
+      const notifyResponse = await fetch(base + "/rest/v1/notifications", {
+        method: "POST",
+        headers: { ...headers, "content-type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify(notifications)
+      });
+      if (!notifyResponse.ok) console.error("Could not notify all group members about the call.");
+    }
     return json(200, { serverUrl: livekitUrl, token: await token.toJwt(), roomName });
   } catch (error) {
     console.error("DMA 26 group call token error:", error.message);
