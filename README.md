@@ -26,7 +26,7 @@ Run the complete migration in the Supabase SQL Editor. It is repeatable and incl
 
 ## Known limitations
 
-- Browser-closed push notifications, group calls, in-app report moderation and end-to-end encryption are not implemented. Report submissions are stored for operator review.
+- Browser-closed push notifications, group calls, in-app report moderation, account deletion and end-to-end encryption are not implemented. Report submissions are stored for operator review.
 - Reliable calling on restrictive networks may require TURN credentials.
 - Profile-picture visibility uses private signed storage URLs; contact-aware rules depend on the existing contacts table having a recognized owner/contact column pair.
 - Expired status rows and media are removed hourly by a Netlify scheduled function when its server-side Supabase environment variables are configured.
