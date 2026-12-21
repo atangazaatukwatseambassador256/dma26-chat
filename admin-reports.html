@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#075e54">
+<title>Report Moderation | DMA 26 Chat</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#17252a;font-family:Arial,sans-serif}
+header{background:#075e54;color:#fff;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header h1{font-size:20px;margin:0}header a{color:#fff;text-decoration:none;font-size:13px}
+main{max-width:1100px;margin:28px auto;padding:0 16px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.toolbar p{margin:0;color:#63747a;font-size:13px}
+button,select{font:inherit;border-radius:8px;padding:10px 12px;border:1px solid #d4dfdc;background:#fff}
+button{background:#075e54;color:white;border:0;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+#notice{padding:12px 14px;border-radius:8px;background:#e8f4ef;color:#075e54;margin-bottom:14px;font-size:13px}
+#notice.error{background:#fff0ee;color:#b3261e}
+.report{background:#fff;border:1px solid #e0e8e5;border-radius:12px;padding:18px;margin-bottom:13px;box-shadow:0 2px 8px #102b2510}
+.report-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.report h2{font-size:16px;margin:0 0 6px}.meta{color:#6b7b80;font-size:12px;line-height:1.6}
+.reason{margin:14px 0 7px;font-weight:bold}.details{white-space:pre-wrap;overflow-wrap:anywhere;color:#44545a;font-size:13px;line-height:1.55}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:15px}.actions select{min-width:145px}
+.status{font-size:11px;font-weight:bold;padding:5px 9px;border-radius:20px;background:#edf2f0;color:#43565a;text-transform:capitalize}
+.empty{background:#fff;padding:30px;border-radius:12px;text-align:center;color:#68787d}
+@media(max-width:600px){header{padding:15px}main{margin:18px auto}.report{padding:14px}}
+</style>
+</head>
+<body>
+<header><h1>DMA 26 Chat · Report Moderation</h1><a href="chat.html">← Back to chats</a></header>
+<main>
+ <div class="toolbar"><p>Private administrator area for reviewing member reports.</p><button id="refreshButton" type="button">Refresh reports</button></div>
+ <div id="notice" role="status">Checking administrator access…</div>
+ <section id="reports" aria-live="polite"></section>
+</main>
+<script>
+const SUPABASE_URL='https://yfjvqxnrohqxyghbytfn.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_zYrO-tjmnhybxD_N_E0svg_ZP5hgZuX';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const notice=document.getElementById('notice');
+const reports=document.getElementById('reports');
+function message(text,isError=false){notice.textContent=text;notice.classList.toggle('error',isError);}
+function el(tag,className,text){const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined&&text!==null)node.textContent=text;return node;}
+function dateLabel(value){const date=new Date(value);return Number.isNaN(date.getTime())?'Unknown date':date.toLocaleString();}
+async function loadReports(){
+ const button=document.getElementById('refreshButton');button.disabled=true;
+ reports.replaceChildren();
+ const {data,error}=await db.rpc('dma26_admin_list_reports');
+ button.disabled=false;
+ if(error){
+  message(error.message.includes('Administrator access')?'Access denied. This account is not an assigned DMA 26 administrator.':'Could not load reports: '+error.message,true);
+  return;
+ }
+ if(!data?.length){message('Administrator access confirmed. There are no reports to review.');reports.appendChild(el('div','empty','No reports have been submitted.'));return;}
+ message(data.length+' report(s) loaded.');
+ for(const report of data){
+  const card=el('article','report');
+  const top=el('div','report-top');
+  const title=el('div');
+  title.append(el('h2','',report.reason||'Member report'));
+  title.append(el('div','meta','Reported by '+(report.reporter_nickname||'Unknown')+' · About '+(report.reported_nickname||'Unknown')));
+  title.append(el('div','meta',dateLabel(report.created_at)));
+  top.append(title,el('span','status',report.status));
+  card.append(top);
+  card.append(el('div','reason','Reason: '+report.reason));
+  if(report.details)card.append(el('div','details',report.details));
+  const actions=el('div','actions');
+  const select=el('select');
+  select.setAttribute('aria-label','Update report status');
+  for(const value of ['open','reviewing','resolved','dismissed']){
+   const option=el('option','',value.charAt(0).toUpperCase()+value.slice(1));option.value=value;select.append(option);
+  }
+  select.value=report.status;
+  const save=el('button','','Save status');save.type='button';
+  save.addEventListener('click',async()=>{
+   save.disabled=true;
+   const {data,error}=await db.rpc('dma26_admin_update_report',{target_report:report.report_id,new_status:select.value});
+   save.disabled=false;
+   if(error||!data){message(error?.message||'The report status was not updated.',true);return;}
+   message('Report status updated.');
+   await loadReports();
+  });
+  actions.append(select,save);card.append(actions);reports.append(card);
+ }
+}
+document.getElementById('refreshButton').addEventListener('click',loadReports);
+(async()=>{
+ const {data,error}=await db.auth.getUser();
+ if(error||!data?.user){message('Please sign in with an administrator account.',true);return;}
+ await loadReports();
+})();
+</script>
+</body>
+</html>
