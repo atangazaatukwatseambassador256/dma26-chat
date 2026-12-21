@@ -431,7 +431,7 @@ stable
 security definer
 set search_path = ''
 as $$
-  select exists (
+  select actor = auth.uid() and exists (
     select 1
     from public.conversation_members cm
     where cm.conversation_id = target_conversation
