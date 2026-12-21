@@ -23,7 +23,7 @@ Do not run the migration in separate fragments. If Supabase reports an error, st
 - Message notifications are created by a database trigger and delivered live through Realtime.
 - Privacy preferences are stored per account. Online presence, last-seen updates and read-receipt sending respect the corresponding saved switches.
 - One-to-one voice and video calling uses browser WebRTC and private Supabase Realtime signaling. Calls require HTTPS and microphone/camera permission. The included STUN servers do not replace a TURN relay; some restrictive mobile or corporate networks may need TURN configuration for reliable calls.
-- Group calling, push notifications when the browser is closed, end-to-end encryption, and full enforcement of profile-picture visibility and who-can-message preferences are not yet implemented. Blocking is enforced for direct messages; group conversations remain available when a member blocks another member.
+- Group calling, push notifications when the browser is closed, end-to-end encryption, and full enforcement of profile-picture visibility and who-can-message preferences are not yet implemented. Blocking is enforced for direct messages; group conversations remain available when a member blocks another member. The `Nobody` message preference is also enforced for direct messages. The `My contacts` choice and profile-picture visibility are stored but are not yet fully enforced.
 
 ## Security
 Never put a Supabase service-role key in browser code. The frontend uses only the Supabase publishable key. Keep Row Level Security enabled on all user data tables.
