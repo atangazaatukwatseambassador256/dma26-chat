@@ -163,7 +163,18 @@
     </div>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
+    const SUPABASE_URL = 'https://yfjvqxnrohqxyghbytfn.supabase.co';
+
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_zYrO-tjmnhybxD_N_E0svg_ZP5hgZuX';
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
+
     function togglePassword() {
       const field = document.getElementById("password");
       const button = document.querySelector(".show-password");
@@ -177,11 +188,33 @@
       }
     }
 
-    document.getElementById("loginForm").addEventListener("submit", function(event) {
+    document.getElementById("loginForm").addEventListener("submit", async function(event) {
       event.preventDefault();
-      alert("The login design is ready. Secure account authentication will be connected next.");
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const button = document.querySelector(".submit");
+      button.disabled = true;
+      button.textContent = "Signing in...";
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
+
+        if (error) throw error;
+
+        alert("Welcome back to DMA 26 Chat!");
+
+        window.location.href = "chat.html";
+
+      } catch (error) {
+        alert("Login failed: " + error.message);
+      } finally {
+        button.disabled = false;
+        button.textContent = "Login Securely";
+      }
     });
   </script>
-
-</body>
-</html>
