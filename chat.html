@@ -714,6 +714,11 @@ async function subscribeToCalls(conversationId){
  callChannel.on("broadcast",{event:"signal"},async({payload})=>{
   if(!payload||payload.to_user_id!==currentUser?.id)return;
   if(payload.type==="offer"){
+   if(conversationBlocked){
+    activeCall={id:payload.call_id,targetUserId:payload.from_user_id,mode:payload.mode||"audio",incoming:true};
+    await sendCallSignal("reject",{call_id:payload.call_id,to_user_id:payload.from_user_id});
+    cleanupCall(true);return;
+   }
    if(activeCall){sendCallSignal("reject",{call_id:payload.call_id,to_user_id:payload.from_user_id});return;}
    pendingIncomingCall=payload;activeCall={id:payload.call_id,targetUserId:payload.from_user_id,mode:payload.mode||"audio",incoming:true};
    document.getElementById("callTitle").textContent=(payload.mode==="video"?"Incoming video call":"Incoming voice call");
