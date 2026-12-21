@@ -572,3 +572,57 @@ $$;
 
 revoke all on function public.dma26_report_user(uuid, text, text) from public;
 grant execute on function public.dma26_report_user(uuid, text, text) to authenticated;
+
+
+-- Remove expired status records automatically. pg_cron is optional in Supabase;
+-- when available, the job is replaced safely on each migration run.
+create or replace function public.dma26_cleanup_expired_statuses()
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  removed_count integer;
+begin
+  delete from public.statuses where expires_at <= now();
+  get diagnostics removed_count = row_count;
+  return removed_count;
+end;
+$$;
+revoke all on function public.dma26_cleanup_expired_statuses() from public;
+grant execute on function public.dma26_cleanup_expired_statuses() to service_role;
+
+do $$
+declare
+  old_job record;
+begin
+  begin
+    execute 'create extension if not exists pg_cron with schema pg_catalog';
+  exception when others then
+    raise notice 'pg_cron is not available; expired statuses will be hidden by row-level security but not automatically purged: %', sqlerrm;
+    return;
+  end;
+
+  if to_regclass('cron.job') is null then
+    raise notice 'pg_cron job catalog is unavailable; status cleanup job was not scheduled.';
+    return;
+  end if;
+
+  for old_job in execute
+    'select jobid from cron.job where jobname = ''dma26-expire-statuses'''
+  loop
+    execute 'select cron.unschedule($1)' using old_job.jobid;
+  end loop;
+
+  execute $schedule$
+    select cron.schedule(
+      'dma26-expire-statuses',
+      '17 * * * *',
+      'select public.dma26_cleanup_expired_statuses();'
+    )
+  $schedule$;
+exception when others then
+  raise notice 'Could not schedule automatic status cleanup: %', sqlerrm;
+end;
+$$;
