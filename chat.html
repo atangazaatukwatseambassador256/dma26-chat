@@ -196,7 +196,8 @@ let typingSubscription=null;
 let typingTimeout=null;
 let typingUsers=new Set();
 let readReceipts=new Map();
-let callChannel=null,callChannelReady=false,peerConnection=null,localCallStream=null,remoteCallStream=null,activeCall=null,pendingIncomingCall=null,pendingIceCandidates=[];
+const callChannels=new Map();
+let peerConnection=null,localCallStream=null,remoteCallStream=null,activeCall=null,pendingIncomingCall=null,pendingIceCandidates=[];
 let onlineChannel=null;
 let onlineUsers=new Set();
 let conversations=[];
@@ -368,6 +369,8 @@ async function loadConversations(){
   }
  }
  renderConversationList();
+ // Subscribe to every direct chat so calls ring while another conversation is open.
+ await Promise.all(conversations.filter(c=>!c.is_group).map(c=>subscribeToCalls(c.id)));
 }
 
 function renderConversationList(){
@@ -431,7 +434,6 @@ async function openConversation(conversation){
  if(readSubscription){await supabaseClient.removeChannel(readSubscription);readSubscription=null;}
  if(typingSubscription){await supabaseClient.removeChannel(typingSubscription);typingSubscription=null;}
  if(peerConnection&&activeCall)await hangupCall();
- if(callChannel){await supabaseClient.removeChannel(callChannel);callChannel=null;callChannelReady=false;}
  currentConversation=conversation;
  conversationBlocked=false;
  if(!conversation.is_group){
@@ -462,7 +464,6 @@ async function openConversation(conversation){
  subscribeToMessages(conversation.id);
  subscribeToReadReceipts(conversation.id);
  subscribeToTyping(conversation.id);
- await subscribeToCalls(conversation.id);
  document.getElementById("voiceCallButton").disabled=conversationBlocked||!!conversation.is_group;
  document.getElementById("videoCallButton").disabled=conversationBlocked||!!conversation.is_group;
  messageInput.focus();
@@ -720,28 +721,28 @@ document.getElementById("messageForm").addEventListener("submit",async event=>{
 
 /* ONE-TO-ONE VOICE AND VIDEO CALLS */
 async function subscribeToCalls(conversationId){
- callChannelReady=false;
- callChannel=supabaseClient.channel("dma26-call:"+conversationId,{config:{private:true,broadcast:{self:false}}});
- callChannel.on("broadcast",{event:"signal"},async({payload})=>{
-  if(!payload||payload.to_user_id!==currentUser?.id)return;
+ if(callChannels.has(conversationId))return callChannels.get(conversationId).ready;
+ const entry={channel:null,ready:false,subscribing:null};
+ callChannels.set(conversationId,entry);
+ entry.channel=supabaseClient.channel("dma26-call:"+conversationId,{config:{private:true,broadcast:{self:false}}});
+ entry.channel.on("broadcast",{event:"signal"},async({payload})=>{
+  if(!payload||payload.to_user_id!==currentUser?.id||payload.conversation_id!==conversationId)return;
+  const conversation=conversations.find(c=>c.id===conversationId);
   if(payload.type==="offer"){
-   const {data:canReceive,error:receiveError}=await supabaseClient.rpc("dma26_can_receive_direct_call",{target_conversation:currentConversation.id,sender_user:payload.from_user_id});
-   if(conversationBlocked||receiveError||!canReceive){
-    activeCall={id:payload.call_id,targetUserId:payload.from_user_id,mode:payload.mode||"audio",incoming:true};
-    await sendCallSignal("reject",{call_id:payload.call_id,to_user_id:payload.from_user_id});
-    cleanupCall(true);return;
-   }
-   if(activeCall){sendCallSignal("reject",{call_id:payload.call_id,to_user_id:payload.from_user_id});return;}
-   pendingIncomingCall=payload;activeCall={id:payload.call_id,targetUserId:payload.from_user_id,mode:payload.mode||"audio",incoming:true};
+   const {data:canReceive,error:receiveError}=await supabaseClient.rpc("dma26_can_receive_direct_call",{target_conversation:conversationId,sender_user:payload.from_user_id});
+   const incomingContext={id:payload.call_id,targetUserId:payload.from_user_id,mode:payload.mode||"audio",incoming:true,conversationId};
+   if(receiveError||!canReceive){await sendCallSignal("reject",{to_user_id:payload.from_user_id},incomingContext);return;}
+   if(activeCall){await sendCallSignal("reject",{to_user_id:payload.from_user_id},incomingContext);return;}
+   pendingIncomingCall=payload;activeCall=incomingContext;
    document.getElementById("callTitle").textContent=(payload.mode==="video"?"Incoming video call":"Incoming voice call");
-   document.getElementById("callStatus").textContent="Incoming call from "+(currentConversation?.displayTitle||"your contact");
+   document.getElementById("callStatus").textContent="Incoming call from "+(conversation?.displayTitle||"your contact");
    document.getElementById("acceptCallButton").style.display="inline-block";
    document.getElementById("declineCallButton").style.display="inline-block";
    document.getElementById("hangupCallButton").style.display="none";
    document.getElementById("callModal").classList.add("open");
    return;
   }
-  if(!activeCall||payload.call_id!==activeCall.id)return;
+  if(!activeCall||payload.call_id!==activeCall.id||activeCall.conversationId!==conversationId)return;
   if(payload.type==="answer"&&peerConnection){
    await peerConnection.setRemoteDescription(new RTCSessionDescription(payload.description));
    for(const candidate of pendingIceCandidates.splice(0)){try{await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));}catch(e){console.warn(e);}}
@@ -754,23 +755,27 @@ async function subscribeToCalls(conversationId){
    cleanupCall(false);
   }
  });
- const ready=await new Promise(resolve=>{
-  let settled=false;const finish=value=>{if(settled)return;settled=true;clearTimeout(timer);resolve(value);};
+ entry.subscribing=new Promise(resolve=>{
+  let settled=false;
+  const finish=value=>{if(settled)return;settled=true;clearTimeout(timer);entry.ready=value;resolve(value);};
   const timer=setTimeout(()=>finish(false),7000);
-  callChannel.subscribe(status=>{
+  entry.channel.subscribe(status=>{
    if(status==="SUBSCRIBED")finish(true);
    else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")finish(false);
   });
  });
- callChannelReady=ready;
- if(!ready)showNotice("Call signaling is unavailable. Apply the Supabase migration and try again.",true);
+ const ready=await entry.subscribing;
+ if(!ready)showNotice("Call signaling is unavailable for one of your chats. Apply the Supabase migration and retry.",true);
+ return ready;
 }
-async function sendCallSignal(type,extra={}){
- if(!callChannel||!activeCall)return;
- return callChannel.send({type:"broadcast",event:"signal",payload:{
-  type,call_id:activeCall.id,conversation_id:currentConversation.id,
-  from_user_id:currentUser.id,to_user_id:extra.to_user_id||activeCall.targetUserId,
-  mode:activeCall.mode,...extra
+async function sendCallSignal(type,extra={},callContext=activeCall){
+ if(!callContext)return;
+ const entry=callChannels.get(callContext.conversationId);
+ if(!entry?.ready||!entry.channel)return;
+ return entry.channel.send({type:"broadcast",event:"signal",payload:{
+  type,call_id:callContext.id,conversation_id:callContext.conversationId,
+  from_user_id:currentUser.id,to_user_id:extra.to_user_id||callContext.targetUserId,
+  mode:callContext.mode,...extra
  }});
 }
 async function createCallPeer(mode,targetUserId){
@@ -791,9 +796,10 @@ async function startCall(mode){
  const target=(currentConversation.members||[]).find(m=>m.user_id!==currentUser.id);
  if(!target){showNotice("The other member could not be found.",true);return;}
  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){showNotice("Calling requires a supported browser and a secure HTTPS connection.",true);return;}
- if(!callChannel||!callChannelReady){showNotice("Call channel is not ready. Apply the Supabase migration and reopen this chat.",true);return;}
+ const entry=callChannels.get(currentConversation.id);
+ if(!entry?.ready){showNotice("Call signaling is not ready for this chat. Reopen the page and try again.",true);return;}
  try{
-  activeCall={id:crypto.randomUUID(),targetUserId:target.user_id,mode,incoming:false};
+  activeCall={id:crypto.randomUUID(),targetUserId:target.user_id,mode,incoming:false,conversationId:currentConversation.id};
   await createCallPeer(mode,target.user_id);
   const offer=await peerConnection.createOffer();await peerConnection.setLocalDescription(offer);
   document.getElementById("callTitle").textContent=mode==="video"?"Video call":"Voice call";
