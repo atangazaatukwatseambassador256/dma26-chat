@@ -219,11 +219,22 @@ function showNotice(text,isError=false){
 function initials(name){
  return (name||"DM").split(/\s+/).filter(Boolean).slice(0,2).map(p=>p[0].toUpperCase()).join("");
 }
-function setAvatar(element,name,url){
+function avatarStoragePath(value){
+ if(!value)return "";
+ const marker="/storage/v1/object/public/profile-pictures/";
+ const signedMarker="/storage/v1/object/sign/profile-pictures/";
+ if(value.includes(marker))return decodeURIComponent(value.split(marker).pop().split("?")[0]);
+ if(value.includes(signedMarker))return decodeURIComponent(value.split(signedMarker).pop().split("?")[0]);
+ return value;
+}
+async function setAvatar(element,name,url){
  element.innerHTML="";
  if(url){
+  const path=avatarStoragePath(url);
+  const {data,error}=await supabaseClient.storage.from("profile-pictures").createSignedUrl(path,3600);
+  if(error||!data?.signedUrl){element.textContent=initials(name);return;}
   const img=document.createElement("img");
-  img.src=url;img.alt="Profile picture";
+  img.src=data.signedUrl;img.alt="Profile picture";
   img.onerror=()=>{element.textContent=initials(name);};
   element.appendChild(img);
  }else element.textContent=initials(name);
