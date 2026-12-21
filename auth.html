@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10182b">
+  <title>Join DMA 26 Chat</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #081323, #142b42);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 25px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: #13233a;
+      border: 1px solid #2c4562;
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 20px 60px #0006;
+    }
+
+    .logo {
+      text-align: center;
+      color: #48d6b5;
+      font-size: 27px;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 25px;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: #aabbd0;
+      text-align: center;
+      margin-bottom: 27px;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      margin: 16px 0 8px;
+      font-size: 14px;
+      color: #dce8f5;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 9px;
+      border: 1px solid #354d69;
+      background: #0c192b;
+      color: white;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #48d6b5;
+      box-shadow: 0 0 0 3px #48d6b522;
+    }
+
+    .hint {
+      color: #91a5bd;
+      font-size: 12px;
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .submit {
+      width: 100%;
+      margin-top: 25px;
+      padding: 15px;
+      background: #48d6b5;
+      color: #071a20;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .submit:hover { background: #65e5c8; }
+
+    .switch {
+      text-align: center;
+      margin-top: 22px;
+      color: #aabbd0;
+    }
+
+    .switch a {
+      color: #48d6b5;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .privacy {
+      margin-top: 22px;
+      padding: 13px;
+      background: #0c192b;
+      border-radius: 9px;
+      color: #aabbd0;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <div class="logo">DMA 26 CHAT</div>
+
+    <h1>Create your account</h1>
+    <p class="subtitle">
+      Join DMA 26 Chat and connect with people around the world.
+    </p>
+
+    <form id="registerForm">
+      <label for="realName">Real name</label>
+      <input id="realName" type="text" autocomplete="name"
+             placeholder="Enter your real name" required>
+
+      <p class="hint">Your real name is intended to remain private.</p>
+
+      <label for="nickname">Public nickname</label>
+      <input id="nickname" type="text" autocomplete="nickname"
+             placeholder="Choose a nickname" required>
+
+      <p class="hint">This is the name other users will see and search.</p>
+
+      <label for="email">Email address</label>
+      <input id="email" type="email" autocomplete="email"
+             placeholder="Enter your email address" required>
+
+      <label for="password">Create password</label>
+      <input id="password" type="password" autocomplete="new-password"
+             placeholder="Create a strong password" minlength="8" required>
+
+      <label for="confirmPassword">Confirm password</label>
+      <input id="confirmPassword" type="password"
+             autocomplete="new-password"
+             placeholder="Enter your password again" minlength="8" required>
+
+      <button class="submit" type="submit">Create Account</button>
+    </form>
+
+    <div class="switch">
+      Already have an account?
+      <a href="login.html">Login</a>
+    </div>
+
+    <div class="privacy">
+      🔒 Your real name and email are private profile information.
+      Never share your password with anyone. Secure account creation
+      and login will be connected in the next development stage.
+    </div>
+  </main>
+
+  <script>
+    document.getElementById("registerForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+
+      if (password !== confirmPassword) {
+        alert("Your passwords do not match. Please try again.");
+        return;
+      }
+
+      alert("Your registration design is ready. Real account creation will be connected securely in the next stage.");
+    });
+  </script>
+
+</body>
+</html>
