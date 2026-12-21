@@ -202,6 +202,7 @@ let onlineUsers=new Set();
 let conversations=[];
 let activeTab="chats";
 let busy=false;
+let conversationBlocked=false;
 
 const contactsElement=document.getElementById("contacts");
 const messagesElement=document.getElementById("messages");
@@ -421,14 +422,22 @@ async function openConversation(conversation){
  if(peerConnection&&activeCall)await hangupCall();
  if(callChannel){await supabaseClient.removeChannel(callChannel);callChannel=null;callChannelReady=false;}
  currentConversation=conversation;
+ conversationBlocked=false;
+ if(!conversation.is_group){
+  const {data:blockState,error:blockError}=await supabaseClient.rpc('dma26_conversation_has_block',{target_conversation:conversation.id,actor:currentUser.id});
+  if(!blockError)conversationBlocked=!!blockState;
+ }
  renderConversationList();
  document.getElementById("chatName").textContent=conversation.displayTitle;
  setAvatar(document.getElementById("chatAvatar"),conversation.displayTitle,conversation.avatarUrl);
  document.getElementById("chatStatus").textContent=conversation.is_group?"Group conversation":"Private conversation";
  updateChatOnlineStatus();
  document.getElementById("starConversationButton").textContent=isStarred(conversation.id)?"★":"☆";
- messageInput.disabled=false;sendButton.disabled=false;
- messageInput.placeholder="Type a message...";
+ messageInput.disabled=conversationBlocked;sendButton.disabled=conversationBlocked;
+ document.getElementById('voiceNoteButton').disabled=conversationBlocked;
+ document.getElementById('attachmentButton').disabled=conversationBlocked;
+ messageInput.placeholder=conversationBlocked?'Messaging unavailable because one of you blocked the other.':'Type a message...';
+ if(conversationBlocked)showNotice('This private conversation is blocked. Unblock the account in Find People to message again.',true);
  document.body.classList.add("show-chat");
  if(messageSubscription){
   await supabaseClient.removeChannel(messageSubscription);
