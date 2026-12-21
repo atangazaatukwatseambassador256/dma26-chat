@@ -196,9 +196,9 @@ footer {
         <article class="faq">
             <h3>1. How do I create an account?</h3>
             <p>
-                Open the registration page, enter your real name, choose a
-                public nickname, provide your email and create a strong password.
-                Account creation will require a connected authentication service.
+                Open Create Account, enter your real name, choose a public
+                nickname, provide your email and create a strong password.
+                DMA 26 Chat uses Supabase authentication for account creation.
             </p>
         </article>
 
@@ -222,18 +222,18 @@ footer {
         <article class="faq">
             <h3>4. What do the message ticks mean?</h3>
             <p>
-                One green tick means sent, two green ticks mean delivered,
-                and two blue ticks mean read. These indicators will work
-                once real messaging and delivery receipts are connected.
+                Message ticks show the sending and read-receipt state. Blue double
+                ticks indicate that a recipient has read the message when
+                read receipts are enabled. Group receipts reflect member reads.
             </p>
         </article>
 
         <article class="faq">
             <h3>5. How do I create a group?</h3>
             <p>
-                Visit the Groups page and use the create-group section.
-                Real group creation and invitations require the platform's
-                messaging backend.
+                Visit the Groups page to create a group, invite registered members
+                by nickname, rename the group and manage members. Group
+                administration requires the latest Supabase migration.
             </p>
         </article>
 
@@ -249,18 +249,17 @@ footer {
         <article class="faq">
             <h3>7. Can I block or report someone?</h3>
             <p>
-                DMA 26 Chat is planned to support blocking and reporting.
-                These protections must be connected to the backend before
-                they can take effect.
+                Blocking and reporting are not yet available. Do not use the privacy
+                settings as a substitute for blocking an unwanted account.
             </p>
         </article>
 
         <article class="faq">
             <h3>8. Why are my messages not reaching other people?</h3>
             <p>
-                The current pages are prototypes. Real-time messaging,
-                notifications and account connections still need to be
-                implemented.
+                Messages, typing indicators, read receipts and live message
+                notifications use Supabase. If a feature reports a database
+                setup error, check that the latest setup migration has been run.
             </p>
         </article>
 
