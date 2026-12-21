@@ -10,49 +10,74 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
+:root{
+ --green:#075e54;--green2:#128c7e;--light:#d9fdd3;
+ --bg:#efeae2;--white:#fff;--muted:#667781;
+}
 body{font-family:Arial,sans-serif;background:#d9dbd5;color:#111b21;height:100vh;overflow:hidden}
-.app{display:flex;height:100vh;max-width:1600px;margin:auto;background:#fff}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{display:flex;height:100vh;max-width:1700px;margin:auto;background:white}
 
 /* SIDEBAR */
-.sidebar{width:380px;min-width:300px;background:#fff;border-right:1px solid #ddd;display:flex;flex-direction:column}
-.brand{height:65px;padding:20px 22px;background:#075e54;color:white;font-size:22px;font-weight:bold}
-.brand span{color:#d5f8ed}
-.profile{padding:12px 16px;background:#f0f2f5;display:flex;align-items:center;gap:12px;border-bottom:1px solid #e5e5e5}
-.avatar{width:44px;height:44px;border-radius:50%;background:#d9fdd3;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#075e54;flex-shrink:0;overflow:hidden}
+.sidebar{width:390px;min-width:300px;background:#fff;border-right:1px solid #ddd;display:flex;flex-direction:column;transition:.2s}
+.brand{height:65px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--green);color:white;font-size:21px;font-weight:bold}
+.brand span{color:#b8f3df}
+.brand small{font-size:10px;font-weight:normal;letter-spacing:2px;display:block;margin-top:3px}
+.brand-icons{display:flex;gap:15px}
+.brand-icons button{border:0;background:transparent;color:white;font-size:21px}
+
+.profile{padding:12px 15px;background:#f0f2f5;display:flex;align-items:center;gap:11px;border-bottom:1px solid #e5e5e5}
+.avatar{width:44px;height:44px;border-radius:50%;background:#d9fdd3;display:flex;align-items:center;justify-content:center;font-weight:bold;color:var(--green);flex-shrink:0;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .profile-info{flex:1;min-width:0}
-.profile-info strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
-.profile-info small{color:#667781;font-size:12px}
-.logout{border:0;background:#e9edef;color:#54656f;padding:9px 12px;border-radius:8px;cursor:pointer}
-.find-people{display:block;margin:12px 14px;padding:12px;background:#e7f8ee;color:#075e54;text-align:center;border-radius:9px;text-decoration:none;font-weight:bold;font-size:14px}
-.search{padding:10px 13px;background:#fff}
-.search input{width:100%;padding:12px 16px;border:0;border-radius:9px;background:#f0f2f5;color:#111b21;outline:none;font-size:14px}
-.section{padding:13px 18px;color:#667781;font-size:11px;font-weight:bold;letter-spacing:1px;border-bottom:1px solid #f0f0f0}
+.profile-info strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.profile-info small{color:var(--muted);font-size:12px}
+.icon-button{width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#54656f;font-size:20px}
+.icon-button:hover{background:#e3e6e8}
+
+.navigation{display:flex;align-items:center;justify-content:space-around;padding:10px 5px;border-bottom:1px solid #eee}
+.nav-button{border:0;background:transparent;color:#667781;padding:8px 12px;border-radius:9px;font-size:12px}
+.nav-button.active{background:#e5f5ef;color:var(--green);font-weight:bold}
+.nav-button span{display:block;font-size:19px;margin-bottom:4px}
+
+.find-people{display:block;margin:10px 13px;padding:11px;background:#e7f8ee;color:var(--green);text-align:center;border-radius:9px;text-decoration:none;font-weight:bold;font-size:13px}
+.search{padding:8px 13px}
+.search input{width:100%;padding:12px 15px;border:0;border-radius:9px;background:#f0f2f5;outline:none;font-size:13px}
+.section{padding:12px 17px;color:#667781;font-size:10px;font-weight:bold;letter-spacing:1px;border-bottom:1px solid #f0f0f0}
 .contacts{overflow:auto;flex:1}
-.contact{display:flex;align-items:center;gap:13px;padding:13px 16px;cursor:pointer;border-bottom:1px solid #f0f0f0;transition:background .15s}
+.contact{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;border-bottom:1px solid #f0f0f0;transition:background .15s}
 .contact:hover,.contact.active{background:#f0f2f5}
 .contact-info{flex:1;min-width:0}
-.contact-info strong{display:block;margin-bottom:6px;font-size:15px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.contact-info small{color:#667781;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font-size:13px}
-.empty-list{padding:30px 20px;text-align:center;color:#8696a0;line-height:1.6;font-size:14px}
+.contact-info strong{display:block;margin-bottom:6px;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.contact-info small{color:#667781;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font-size:12px}
+.contact-extra{font-size:11px;color:#667781;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.pin-mark,.star-mark{color:#128c7e;font-size:13px}
+.empty-list{padding:30px 20px;text-align:center;color:#8696a0;line-height:1.7;font-size:13px}
 
-/* CHAT AREA */
-.chat{flex:1;display:flex;flex-direction:column;min-width:0;background:#efeae2}
+/* MAIN CHAT */
+.chat{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg)}
 .chat-header{height:65px;min-height:65px;padding:10px 18px;display:flex;align-items:center;gap:13px;background:#f0f2f5;border-bottom:1px solid #ddd}
 .chat-user{flex:1;min-width:0}
-.chat-user strong{display:block;margin-bottom:4px;font-size:15px;font-weight:600}
+.chat-user strong{display:block;margin-bottom:4px;font-size:15px}
 .chat-user small{color:#667781;font-size:12px}
-.header-actions{color:#075e54;font-size:12px;font-weight:bold}
-.back{display:none;color:#075e54;cursor:pointer;font-size:23px}
-#notice{padding:5px 15px;color:#075e54;font-size:12px;text-align:center;background:#f8f9fa}
+.header-actions{display:flex;gap:8px}
+.header-actions button{border:0;background:transparent;color:var(--green);font-size:20px;padding:7px;border-radius:50%}
+.header-actions button:hover{background:#e1e6e8}
+.back{display:none;color:var(--green);cursor:pointer;font-size:23px}
+#notice{padding:5px 15px;color:var(--green);font-size:12px;text-align:center;background:#f8f9fa;min-height:24px}
 
-/* CHAT BACKGROUND */
+/* WHATSAPP-STYLE WALLPAPER */
 .messages{
  flex:1;overflow-y:auto;padding:25px 7%;
  display:flex;flex-direction:column;gap:9px;
  background-color:#efeae2;
- background-image:radial-gradient(rgba(0,0,0,.035) .8px,transparent .8px);
- background-size:18px 18px;
+ background-image:
+ radial-gradient(circle at 15% 25%,transparent 0 9px,rgba(65,85,75,.055) 10px 11px,transparent 12px),
+ radial-gradient(circle at 80% 70%,transparent 0 13px,rgba(65,85,75,.045) 14px 15px,transparent 16px),
+ radial-gradient(circle at 55% 15%,rgba(65,85,75,.04) 2px,transparent 3px),
+ radial-gradient(circle at 30% 80%,rgba(65,85,75,.04) 2px,transparent 3px);
+ background-size:100px 100px,140px 140px,55px 55px,75px 75px;
 }
 .message{
  position:relative;max-width:75%;min-width:90px;
@@ -65,15 +90,33 @@ body{font-family:Arial,sans-serif;background:#d9dbd5;color:#111b21;height:100vh;
 .sent{background:#d9fdd3;align-self:flex-end;border-top-right-radius:2px}
 .message-time{display:flex;justify-content:flex-end;align-items:center;gap:5px;font-size:10px;color:#667781;margin-top:5px}
 .empty{margin:auto;text-align:center;color:#667781;padding:25px;line-height:1.7;font-size:14px}
-.empty h2{color:#075e54;margin-bottom:10px;font-size:21px}
+.empty h2{color:var(--green);margin-bottom:10px;font-size:21px}
 
-/* MESSAGE INPUT */
-.composer{padding:12px 18px;background:#f0f2f5;display:flex;gap:12px;align-items:center}
-.composer input{flex:1;min-width:0;padding:14px 18px;border:0;background:#fff;color:#111b21;border-radius:25px;outline:none;font-size:14px}
-.send{width:45px;height:45px;border:0;border-radius:50%;background:#075e54;color:white;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+/* COMPOSER */
+.composer{padding:12px 18px;background:#f0f2f5;display:flex;gap:10px;align-items:center}
+.composer input{flex:1;min-width:0;padding:14px 18px;border:0;background:#fff;border-radius:25px;outline:none;font-size:14px}
+.composer-action{border:0;background:transparent;color:#54656f;font-size:22px;padding:7px}
+.send{width:45px;height:45px;border:0;border-radius:50%;background:var(--green);color:white;font-size:20px}
 .send:disabled{opacity:.45;cursor:not-allowed}
-.send:hover:not(:disabled){background:#064c44}
 
+/* MENUS AND SETTINGS */
+.menu-wrap{position:relative}
+.dropdown{display:none;position:absolute;right:0;top:43px;width:210px;background:white;box-shadow:0 5px 25px #0002;border-radius:10px;z-index:20;padding:6px}
+.dropdown.open{display:block}
+.dropdown button{width:100%;padding:12px;border:0;background:white;text-align:left;border-radius:6px;color:#333;font-size:13px}
+.dropdown button:hover{background:#f0f2f5}
+.modal-bg{display:none;position:fixed;inset:0;background:#0006;z-index:50;align-items:center;justify-content:center;padding:15px}
+.modal-bg.open{display:flex}
+.modal{background:white;border-radius:13px;width:100%;max-width:420px;padding:23px;max-height:85vh;overflow:auto}
+.modal h2{font-size:19px;color:var(--green);margin-bottom:18px}
+.modal p{font-size:13px;color:#667781;line-height:1.6;margin-bottom:15px}
+.modal button.close{float:right;border:0;background:#eee;border-radius:50%;width:30px;height:30px}
+.setting-row{padding:14px 0;border-bottom:1px solid #eee;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.setting-row small{display:block;color:#667781;margin-top:5px;font-size:11px}
+.modal-action{padding:11px 15px;background:var(--green);color:white;border:0;border-radius:7px;margin-top:12px}
+.backup-note{font-size:11px;color:#888;margin-top:15px}
+
+/* MOBILE */
 @media(max-width:700px){
  .sidebar{width:100%;min-width:0;border:0}
  .chat{display:none}
@@ -83,75 +126,157 @@ body{font-family:Arial,sans-serif;background:#d9dbd5;color:#111b21;height:100vh;
  .back{display:block}
  .messages{padding:18px 12px}
  .message{max-width:88%}
- .composer{padding:10px}
- .brand{height:58px;padding:17px}
+ .composer{padding:9px}
+ .brand{height:58px;padding:0 15px}
+ .header-actions{gap:2px}
+}
+@media(min-width:701px){
+ .sidebar.collapsed{width:75px;min-width:75px}
+ .sidebar.collapsed .brand{justify-content:center;padding:5px;font-size:12px}
+ .sidebar.collapsed .brand-name,
+ .sidebar.collapsed .profile-info,
+ .sidebar.collapsed .logout,
+ .sidebar.collapsed .find-people,
+ .sidebar.collapsed .navigation,
+ .sidebar.collapsed .search,
+ .sidebar.collapsed .section,
+ .sidebar.collapsed .contact-info,
+ .sidebar.collapsed .contact-extra{display:none}
+ .sidebar.collapsed .profile{justify-content:center;padding:12px 5px}
+ .sidebar.collapsed .contact{justify-content:center;padding:12px 5px}
 }
 </style>
 </head>
 
 <body>
 <div class="app">
-<aside class="sidebar">
-  <div class="brand">DMA 26 <span>CHAT</span></div>
+<aside class="sidebar" id="sidebar">
 
-  <div class="profile">
-    <div class="avatar" id="myAvatar">ME</div>
-    <div class="profile-info">
-      <strong id="myNickname">Loading account...</strong>
-      <small>My account</small>
-    </div>
-    <button class="logout" id="logoutButton">Logout</button>
+ <div class="brand">
+  <div class="brand-name">DMA 26 <span>CHAT</span><small>CONNECT • SHARE • COMMUNICATE</small></div>
+  <div class="brand-icons">
+   <button id="collapseButton" title="Collapse sidebar">☰</button>
   </div>
+ </div>
 
-  <a class="find-people" href="contacts.html">＋ Find People / Add Contacts</a>
-
-  <div class="search">
-    <input id="search" placeholder="⌕ Search conversations...">
+ <div class="profile">
+  <div class="avatar" id="myAvatar">ME</div>
+  <div class="profile-info">
+   <strong id="myNickname">Loading account...</strong>
+   <small>My account</small>
   </div>
-
-  <div class="section">CHATS</div>
-  <div class="contacts" id="contacts">
-    <div class="empty-list">Loading your conversations...</div>
+  <div class="menu-wrap">
+   <button class="icon-button" id="profileMenuButton">⋮</button>
+   <div class="dropdown" id="profileMenu">
+    <button id="openProfile">👤 My Profile</button>
+    <button id="openSettings">⚙ Settings</button>
+    <button id="logoutButton">↪ Logout</button>
+   </div>
   </div>
+ </div>
+
+ <div class="navigation">
+  <button class="nav-button active" data-tab="chats"><span>▤</span>Chats</button>
+  <button class="nav-button" data-tab="starred"><span>☆</span>Starred</button>
+  <button class="nav-button" data-tab="pinned"><span>📌</span>Pinned</button>
+ </div>
+
+ <a class="find-people" href="contacts.html">＋ Find People / Add Contacts</a>
+
+ <div class="search">
+  <input id="search" placeholder="⌕ Search conversations...">
+ </div>
+
+ <div class="section" id="listHeading">YOUR CONVERSATIONS</div>
+ <div class="contacts" id="contacts">
+  <div class="empty-list">Loading your conversations...</div>
+ </div>
 </aside>
 
 <main class="chat">
-  <header class="chat-header">
-    <span class="back" id="backButton">←</span>
-    <div class="avatar" id="chatAvatar">DM</div>
-    <div class="chat-user">
-      <strong id="chatName">DMA 26 Chat</strong>
-      <small id="chatStatus">Your conversations</small>
-    </div>
-    <div class="header-actions">DMA 26</div>
-  </header>
+ <header class="chat-header">
+  <span class="back" id="backButton">←</span>
+  <div class="avatar" id="chatAvatar">DM</div>
+  <div class="chat-user">
+   <strong id="chatName">DMA 26 Chat</strong>
+   <small id="chatStatus">Your conversations</small>
+  </div>
+  <div class="header-actions">
+   <button title="Search messages" id="messageSearchButton">⌕</button>
+   <button title="Star conversation" id="starConversationButton">☆</button>
+   <button title="Pin conversation" id="pinConversationButton">📌</button>
+   <button title="More options" id="moreChatButton">⋮</button>
+  </div>
+ </header>
 
-  <div id="notice" role="status"></div>
+ <div id="notice" role="status"></div>
 
-  <section class="messages" id="messages">
-    <div class="empty">
-      <h2>Welcome to DMA 26 Chat</h2>
-      Select a conversation to start messaging.
-    </div>
-  </section>
+ <section class="messages" id="messages">
+  <div class="empty">
+   <h2>Welcome to DMA 26 Chat</h2>
+   Your place to connect, communicate and share.<br>
+   Select a conversation to start messaging.
+  </div>
+ </section>
 
-  <form class="composer" id="messageForm">
-    <input id="messageInput" placeholder="Select a chat first..." autocomplete="off" disabled>
-    <button class="send" id="sendButton" type="submit" disabled>➤</button>
-  </form>
+ <form class="composer" id="messageForm">
+  <button type="button" class="composer-action" title="Emoji" id="emojiButton">☺</button>
+  <input id="messageInput" placeholder="Select a chat first..." autocomplete="off" disabled>
+  <button type="button" class="composer-action" title="Attachments (coming next)" id="attachmentButton">＋</button>
+  <button class="send" id="sendButton" type="submit" disabled>➤</button>
+ </form>
 </main>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-bg" id="settingsModal">
+ <div class="modal">
+  <button class="close" data-close="settingsModal">×</button>
+  <h2>⚙ Settings</h2>
+  <div class="setting-row">
+   <div>Account<small>Manage your DMA 26 Chat account.</small></div>
+  </div>
+  <div class="setting-row">
+   <div>Appearance<small>WhatsApp-inspired green and white theme.</small></div>
+  </div>
+  <div class="setting-row">
+   <div>Chat wallpaper<small>Decorative conversation background.</small></div>
+  </div>
+  <div class="setting-row">
+   <div>Notifications<small>Notification controls will be added in a future upgrade.</small></div>
+  </div>
+  <button class="modal-action" data-close="settingsModal">Close</button>
+ </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-bg" id="profileModal">
+ <div class="modal">
+  <button class="close" data-close="profileModal">×</button>
+  <h2>👤 My Profile</h2>
+  <div style="display:flex;align-items:center;gap:13px;margin-bottom:15px">
+   <div class="avatar" id="profileAvatar">ME</div>
+   <div><strong id="profileName">My account</strong><p>DMA 26 Chat member</p></div>
+  </div>
+  <p>Your account information is managed through your DMA 26 profile.</p>
+  <button class="modal-action" onclick="location.href='profile.html'">Edit Profile</button>
+ </div>
 </div>
 
 <script>
 const SUPABASE_URL='https://yfjvqxnrohqxyghbytfn.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_zYrO-tjmnhybxD_N_E0svg_ZP5hgZuX';
 
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const supabaseClient=window.supabase.createClient(
+ SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY
+);
 
 let currentUser=null;
 let currentConversation=null;
 let messageSubscription=null;
 let conversations=[];
+let activeTab="chats";
+let busy=false;
 
 const contactsElement=document.getElementById("contacts");
 const messagesElement=document.getElementById("messages");
@@ -177,10 +302,22 @@ function setAvatar(element,name,url){
   img.alt="Profile picture";
   img.onerror=()=>{element.textContent=initials(name);};
   element.appendChild(img);
- }else{
-  element.textContent=initials(name);
- }
+ }else element.textContent=initials(name);
 }
+
+function getStored(key){
+ try{return JSON.parse(localStorage.getItem(key)||"[]")}
+ catch{return []}
+}
+
+function saveStored(key,id,enabled){
+ let values=getStored(key);
+ values=enabled?[...new Set([...values,id])]:values.filter(x=>x!==id);
+ localStorage.setItem(key,JSON.stringify(values));
+}
+
+function isStarred(id){return getStored("dma26_starred").includes(id)}
+function isPinned(id){return getStored("dma26_pinned").includes(id)}
 
 async function loadAccount(){
  const {data,error}=await supabaseClient.auth.getUser();
@@ -197,16 +334,18 @@ async function loadAccount(){
  if(profileError)showNotice(profileError.message,true);
 
  const nickname=profile?.nickname||currentUser.user_metadata?.nickname||"DMA 26 User";
+
  document.getElementById("myNickname").textContent=nickname;
+ document.getElementById("profileName").textContent=nickname;
  setAvatar(document.getElementById("myAvatar"),nickname,profile?.avatar_url);
+ setAvatar(document.getElementById("profileAvatar"),nickname,profile?.avatar_url);
 
  await loadConversations();
 
- const requestedId=new URLSearchParams(window.location.search).get("conversation");
+ const requestedId=new URLSearchParams(location.search).get("conversation");
  if(requestedId){
   const target=conversations.find(c=>c.id===requestedId);
   if(target)await openConversation(target);
-  else showNotice("Conversation not found. Refresh and try again.",true);
  }
 }
 
@@ -234,12 +373,13 @@ async function loadConversations(){
 
  if(!ids.length){
   conversations=[];
-  contactsElement.innerHTML='<div class="empty-list">No chats yet.<br>Find people and start a conversation!</div>';
+  renderConversationList();
   return;
  }
 
  const {data:rows,error:conversationError}=await supabaseClient
- .from("conversations").select("id,is_group,group_name,created_by,created_at")
+ .from("conversations")
+ .select("id,is_group,group_name,created_by,created_at")
  .in("id",ids).order("created_at",{ascending:false});
 
  if(conversationError){
@@ -248,7 +388,6 @@ async function loadConversations(){
  }
 
  conversations=rows||[];
- contactsElement.innerHTML="";
 
  for(const conversation of conversations){
   try{
@@ -269,10 +408,41 @@ async function loadConversations(){
    conversation.displayTitle=conversation.group_name||"Private conversation";
    conversation.displaySubtitle="Conversation";
   }
+ }
 
+ renderConversationList();
+}
+
+function renderConversationList(){
+ contactsElement.innerHTML="";
+
+ let list=[...conversations];
+
+ if(activeTab==="starred")list=list.filter(c=>isStarred(c.id));
+ if(activeTab==="pinned")list=list.filter(c=>isPinned(c.id));
+
+ list.sort((a,b)=>{
+  if(isPinned(a.id)!==isPinned(b.id))return isPinned(a.id)?-1:1;
+  return new Date(b.created_at)-new Date(a.created_at);
+ });
+
+ const query=document.getElementById("search").value.toLowerCase();
+ if(query)list=list.filter(c=>c.displayTitle.toLowerCase().includes(query));
+
+ document.getElementById("listHeading").textContent=
+  activeTab==="starred"?"STARRED CONVERSATIONS":
+  activeTab==="pinned"?"PINNED CONVERSATIONS":"YOUR CONVERSATIONS";
+
+ if(!list.length){
+  contactsElement.innerHTML='<div class="empty-list">Nothing here yet.<br>Start a conversation or choose another section.</div>';
+  return;
+ }
+
+ for(const conversation of list){
   const contact=document.createElement("div");
   contact.className="contact";
   contact.dataset.conversationId=conversation.id;
+  if(currentConversation?.id===conversation.id)contact.classList.add("active");
 
   const avatar=document.createElement("div");
   avatar.className="avatar";
@@ -288,7 +458,23 @@ async function loadConversations(){
   subtitle.textContent=conversation.displaySubtitle;
 
   info.append(title,subtitle);
-  contact.append(avatar,info);
+
+  const extra=document.createElement("div");
+  extra.className="contact-extra";
+  if(isPinned(conversation.id)){
+   const pin=document.createElement("span");
+   pin.className="pin-mark";
+   pin.textContent="📌";
+   extra.appendChild(pin);
+  }
+  if(isStarred(conversation.id)){
+   const star=document.createElement("span");
+   star.className="star-mark";
+   star.textContent="★";
+   extra.appendChild(star);
+  }
+
+  contact.append(avatar,info,extra);
   contact.addEventListener("click",()=>openConversation(conversation));
   contactsElement.appendChild(contact);
  }
@@ -296,20 +482,25 @@ async function loadConversations(){
 
 async function openConversation(conversation){
  currentConversation=conversation;
-
- document.querySelectorAll(".contact").forEach(item=>{
-  item.classList.toggle("active",item.dataset.conversationId===conversation.id);
- });
+ renderConversationList();
 
  document.getElementById("chatName").textContent=conversation.displayTitle;
  setAvatar(document.getElementById("chatAvatar"),conversation.displayTitle,conversation.avatarUrl);
  document.getElementById("chatStatus").textContent=
   conversation.is_group?"Group conversation":"Private conversation";
 
+ document.getElementById("starConversationButton").textContent=
+  isStarred(conversation.id)?"★":"☆";
+
  messageInput.disabled=false;
  sendButton.disabled=false;
  messageInput.placeholder="Type a message...";
  document.body.classList.add("show-chat");
+
+ if(messageSubscription){
+  await supabaseClient.removeChannel(messageSubscription);
+  messageSubscription=null;
+ }
 
  await loadMessages(conversation.id);
  subscribeToMessages(conversation.id);
@@ -360,11 +551,6 @@ async function loadMessages(conversationId){
 }
 
 function subscribeToMessages(conversationId){
- if(messageSubscription){
-  supabaseClient.removeChannel(messageSubscription);
-  messageSubscription=null;
- }
-
  messageSubscription=supabaseClient.channel("messages-"+conversationId)
  .on("postgres_changes",{
   event:"INSERT",schema:"public",table:"messages",
@@ -373,8 +559,7 @@ function subscribeToMessages(conversationId){
   const message=payload.new;
   if(message.conversation_id!==currentConversation?.id)return;
 
-  const exists=messagesElement.querySelector('[data-message-id="'+message.id+'"]');
-  if(!exists){
+  if(!messagesElement.querySelector('[data-message-id="'+message.id+'"]')){
    if(messagesElement.querySelector(".empty"))messagesElement.innerHTML="";
    renderMessage(message);
    scrollMessages();
@@ -390,9 +575,11 @@ function scrollMessages(){
 
 document.getElementById("messageForm").addEventListener("submit",async event=>{
  event.preventDefault();
- const content=messageInput.value.trim();
- if(!content||!currentConversation||!currentUser)return;
 
+ const content=messageInput.value.trim();
+ if(!content||!currentConversation||!currentUser||busy)return;
+
+ busy=true;
  sendButton.disabled=true;
 
  const {data,error}=await supabaseClient.from("messages").insert({
@@ -402,6 +589,7 @@ document.getElementById("messageForm").addEventListener("submit",async event=>{
   message_type:"text"
  }).select("id,conversation_id,sender_id,content,message_type,created_at").single();
 
+ busy=false;
  sendButton.disabled=false;
 
  if(error){
@@ -410,26 +598,106 @@ document.getElementById("messageForm").addEventListener("submit",async event=>{
  }
 
  messageInput.value="";
- if(data){
-  const exists=messagesElement.querySelector('[data-message-id="'+data.id+'"]');
-  if(!exists){
-   if(messagesElement.querySelector(".empty"))messagesElement.innerHTML="";
-   renderMessage(data);
-   scrollMessages();
-  }
+
+ if(data&&!messagesElement.querySelector('[data-message-id="'+data.id+'"]')){
+  if(messagesElement.querySelector(".empty"))messagesElement.innerHTML="";
+  renderMessage(data);
+  scrollMessages();
  }
+
  showNotice("Message sent.");
 });
 
-document.getElementById("search").addEventListener("input",event=>{
- const value=event.target.value.toLowerCase();
- document.querySelectorAll(".contact").forEach(contact=>{
-  contact.style.display=contact.innerText.toLowerCase().includes(value)?"flex":"none";
+document.getElementById("search").addEventListener("input",renderConversationList);
+
+document.querySelectorAll(".nav-button").forEach(button=>{
+ button.addEventListener("click",()=>{
+  activeTab=button.dataset.tab;
+  document.querySelectorAll(".nav-button").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  renderConversationList();
  });
+});
+
+document.getElementById("starConversationButton").addEventListener("click",()=>{
+ if(!currentConversation)return;
+ const enabled=!isStarred(currentConversation.id);
+ saveStored("dma26_starred",currentConversation.id,enabled);
+ document.getElementById("starConversationButton").textContent=enabled?"★":"☆";
+ renderConversationList();
+ showNotice(enabled?"Conversation starred.":"Star removed.");
+});
+
+document.getElementById("pinConversationButton").addEventListener("click",()=>{
+ if(!currentConversation)return;
+ const enabled=!isPinned(currentConversation.id);
+ saveStored("dma26_pinned",currentConversation.id,enabled);
+ renderConversationList();
+ showNotice(enabled?"Conversation pinned.":"Conversation unpinned.");
 });
 
 document.getElementById("backButton").addEventListener("click",()=>{
  document.body.classList.remove("show-chat");
+});
+
+document.getElementById("collapseButton").addEventListener("click",()=>{
+ document.getElementById("sidebar").classList.toggle("collapsed");
+});
+
+document.getElementById("profileMenuButton").addEventListener("click",()=>{
+ document.getElementById("profileMenu").classList.toggle("open");
+});
+
+document.getElementById("openSettings").addEventListener("click",()=>{
+ document.getElementById("profileMenu").classList.remove("open");
+ document.getElementById("settingsModal").classList.add("open");
+});
+
+document.getElementById("openProfile").addEventListener("click",()=>{
+ document.getElementById("profileMenu").classList.remove("open");
+ document.getElementById("profileModal").classList.add("open");
+});
+
+document.querySelectorAll("[data-close]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.getElementById(button.dataset.close).classList.remove("open");
+ });
+});
+
+document.getElementById("messageSearchButton").addEventListener("click",()=>{
+ if(!currentConversation)return showNotice("Open a conversation first.");
+ const term=prompt("Enter a word to find in the loaded messages:");
+ if(!term)return;
+ let found=0;
+ messagesElement.querySelectorAll(".message").forEach(message=>{
+  const match=message.textContent.toLowerCase().includes(term.toLowerCase());
+  message.style.outline=match?"2px solid #128c7e":"none";
+  if(match)found++;
+ });
+ showNotice(found?found+" matching message(s) found.":"No matching messages found.");
+});
+
+document.getElementById("moreChatButton").addEventListener("click",()=>{
+ if(!currentConversation)return showNotice("Select a conversation first.");
+ const action=prompt("Conversation options:\n1. Star or unstar\n2. Pin or unpin\n3. Clear message search highlights");
+ if(action==="1")document.getElementById("starConversationButton").click();
+ else if(action==="2")document.getElementById("pinConversationButton").click();
+ else if(action==="3"){
+  messagesElement.querySelectorAll(".message").forEach(m=>m.style.outline="none");
+  showNotice("Search highlights cleared.");
+ }
+});
+
+document.getElementById("emojiButton").addEventListener("click",()=>{
+ const emoji=prompt("Enter an emoji to add:", "😊");
+ if(emoji){
+  messageInput.value+=emoji;
+  messageInput.focus();
+ }
+});
+
+document.getElementById("attachmentButton").addEventListener("click",()=>{
+ showNotice("Image, video and document sharing will be connected in the next upgrade.");
 });
 
 document.getElementById("logoutButton").addEventListener("click",async()=>{
