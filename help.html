@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Help Centre | DMA 26 Chat</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #172033;
+}
+
+header {
+    background: linear-gradient(120deg, #075e54, #087f8c);
+    color: white;
+    padding: 22px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+header h1 {
+    font-size: 24px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 900px;
+    margin: 35px auto;
+    padding: 0 18px;
+}
+
+.hero {
+    background: linear-gradient(120deg, #087f8c, #075e54);
+    color: white;
+    padding: 35px 25px;
+    border-radius: 18px;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.hero h2 {
+    font-size: 29px;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    line-height: 1.6;
+}
+
+.search {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #dbe4ed;
+    border-radius: 12px;
+    margin-top: 20px;
+    font-size: 15px;
+    outline-color: #087f8c;
+}
+
+.section-title {
+    margin: 30px 0 16px;
+}
+
+.faq {
+    background: white;
+    border-radius: 13px;
+    margin-bottom: 12px;
+    padding: 18px;
+    box-shadow: 0 4px 15px #17203308;
+}
+
+.faq h3 {
+    font-size: 16px;
+    margin-bottom: 10px;
+    color: #087f8c;
+}
+
+.faq p {
+    color: #657085;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+.support {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 30px;
+}
+
+.support p {
+    color: #657085;
+    line-height: 1.6;
+    margin: 12px 0;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dbe4ed;
+    border-radius: 9px;
+    margin: 8px 0;
+    font-size: 14px;
+}
+
+textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+button {
+    background: #087f8c;
+    color: white;
+    padding: 13px 20px;
+    border: none;
+    border-radius: 9px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #075e54;
+}
+
+.notice {
+    color: #087f8c;
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #8490a1;
+    font-size: 13px;
+}
+
+@media(max-width: 550px) {
+    header {
+        padding: 20px;
+    }
+
+    .hero h2 {
+        font-size: 24px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>DMA 26 CHAT</h1>
+    <a href="index.html">← Home</a>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <h2>How can we help you? 💬</h2>
+        <p>
+            Welcome to the DMA 26 Chat Help Centre.
+            Find answers, learn about account security and get assistance.
+        </p>
+
+        <input
+            class="search"
+            type="search"
+            id="helpSearch"
+            placeholder="🔍 Search for help..."
+            oninput="searchHelp()"
+        >
+    </section>
+
+    <h2 class="section-title">Frequently Asked Questions</h2>
+
+    <section id="faqList">
+
+        <article class="faq">
+            <h3>1. How do I create an account?</h3>
+            <p>
+                Open the registration page, enter your real name, choose a
+                public nickname, provide your email and create a strong password.
+                Account creation will require a connected authentication service.
+            </p>
+        </article>
+
+        <article class="faq">
+            <h3>2. How do I protect my account?</h3>
+            <p>
+                Use a strong, unique password. Never share it with anyone.
+                Keep your email account secure and use the official recovery
+                process if you lose access.
+            </p>
+        </article>
+
+        <article class="faq">
+            <h3>3. Can other users see my email?</h3>
+            <p>
+                Your email is intended to remain private. It should not appear
+                on your public profile or in public search results.
+            </p>
+        </article>
+
+        <article class="faq">
+            <h3>4. What do the message ticks mean?</h3>
+            <p>
+                One green tick means sent, two green ticks mean delivered,
+                and two blue ticks mean read. These indicators will work
+                once real messaging and delivery receipts are connected.
+            </p>
+        </article>
+
+        <article class="faq">
+            <h3>5. How do I create a group?</h3>
+            <p>
+                Visit the Groups page and use the create-group section.
+                Real group creation and invitations require the platform's
+                messaging backend.
+            </p>
+        </article>
+
+        <article class="faq">
+            <h3>6. What should I do if I forget my password?</h3>
+            <p>
+                Use the Forgot Password page. A secure recovery system
+                should verify ownership of your email before allowing
+                a password reset.
+            </p>
+        </article>
+
+        <article class="faq">
+            <h3>7. Can I block or report someone?</h3>
+            <p>
+                DMA 26 Chat is planned to support blocking and reporting.
+                These protections must be connected to the backend before
+                they can take effect.
+            </p>
+        </article>
+
+        <article class="faq">
+            <h3>8. Why are my messages not reaching other people?</h3>
+            <p>
+                The current pages are prototypes. Real-time messaging,
+                notifications and account connections still need to be
+                implemented.
+            </p>
+        </article>
+
+        <article class="faq">
+            <h3>9. Can I use DMA 26 Chat on my phone?</h3>
+            <p>
+                The website is being designed to work on mobile phones,
+                tablets and computers. A dedicated Android app can be
+                developed later.
+            </p>
+        </article>
+
+    </section>
+
+    <section class="support">
+        <h2>Contact Support 📩</h2>
+        <p>
+            Describe the problem you are experiencing.
+            This form is currently a preview and does not send a support request.
+        </p>
+
+        <form id="supportForm">
+            <input type="text" placeholder="Your name" required>
+            <input type="email" placeholder="Your email address" required>
+            <input type="text" placeholder="Subject" required>
+            <textarea placeholder="Describe your problem..." required></textarea>
+            <button type="submit">Submit Request</button>
+        </form>
+
+        <p class="notice" id="supportNotice"></p>
+    </section>
+
+</main>
+
+<footer>
+    © 2026 DMA 26 Chat. Connect. Communicate. Grow.
+</footer>
+
+<script>
+function searchHelp() {
+    const query = document.getElementById("helpSearch").value.toLowerCase();
+
+    document.querySelectorAll(".faq").forEach(item => {
+        item.style.display = item.textContent.toLowerCase().includes(query)
+            ? "block"
+            : "none";
+    });
+}
+
+document.getElementById("supportForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    document.getElementById("supportNotice").textContent =
+        "This is a preview. Support requests are not yet being sent.";
+
+    this.reset();
+});
+</script>
+
+</body>
+</html>
