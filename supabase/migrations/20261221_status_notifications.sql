@@ -181,3 +181,14 @@ with check (
       and cm.user_id = auth.uid()
   )
 );
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public' and tablename = 'statuses'
+  ) then
+    alter publication supabase_realtime add table public.statuses;
+  end if;
+end $$;
