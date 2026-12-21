@@ -501,20 +501,23 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $$
+as $
 begin
-  if new.is_group = true and new.created_by is not null then
-    insert into public.group_admins(conversation_id, user_id)
-    values (new.id, new.created_by)
-    on conflict do nothing;
-  end if;
+  insert into public.group_admins(conversation_id, user_id)
+  select c.id, c.created_by
+  from public.conversations c
+  where c.id = new.conversation_id
+    and c.is_group = true
+    and c.created_by = new.user_id
+  on conflict do nothing;
   return new;
 end;
-$$;
+$;
 
 drop trigger if exists dma26_group_creator_admin on public.conversations;
-create trigger dma26_group_creator_admin
-after insert on public.conversations
+drop trigger if exists dma26_group_creator_admin_member on public.conversation_members;
+create trigger dma26_group_creator_admin_member
+after insert on public.conversation_members
 for each row execute function public.dma26_make_group_creator_admin();
 
 -- User reports are private to the reporting account and can be reviewed by
