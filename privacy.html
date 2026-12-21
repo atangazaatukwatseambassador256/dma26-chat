@@ -124,7 +124,7 @@ footer{text-align:center;padding:25px;color:#8292aa}
 <div class="setting">
 <div><strong>Delete my account</strong><small>Account deletion must require identity verification and clear confirmation.</small></div>
 </div>
-<button type="button" onclick="alert('Account deletion is not available in this version. This button does not delete your account or any data.')">Account Deletion Information</button>
+<button type="button" id="deleteAccountButton">Delete My Account</button>
 </section>
 
 <button id="save">Save Privacy Preferences</button>
@@ -168,6 +168,33 @@ document.getElementById('save').addEventListener('click',async()=>{
  if(error){message('Could not save preferences: '+error.message,true);return;}
  message('Your privacy preferences have been saved to your DMA 26 account.');
 });
+document.getElementById('deleteAccountButton').addEventListener('click',async()=>{
+ if(!currentUser){message('Please sign in again.',true);return;}
+ if(!confirm('Permanently delete your DMA 26 Chat account? Your profile, contacts, messages, groups membership and statuses will be removed where database relationships allow. This cannot be undone.'))return;
+ const password=prompt('For security, enter your account password to confirm deletion:');
+ if(password===null)return;
+ if(!password){message('Password is required to verify this deletion.',true);return;}
+ const confirmation=prompt('Type DELETE to permanently remove your account:');
+ if(confirmation!=='DELETE'){message('Account deletion cancelled.');return;}
+ const button=document.getElementById('deleteAccountButton');button.disabled=true;button.textContent='Verifying and deleting...';
+ try{
+  const {data:authData,error:authError}=await db.auth.signInWithPassword({email:currentUser.email,password});
+  if(authError||!authData.session?.access_token)throw new Error('Password verification failed. Your account was not deleted.');
+  const result=await fetch('/.netlify/functions/delete-account',{
+   method:'POST',
+   headers:{Authorization:'Bearer '+authData.session.access_token}
+  });
+  const payload=await result.json().catch(()=>({}));
+  if(!result.ok||payload.deleted!==true)throw new Error(payload.error||'Account deletion failed.');
+  await db.auth.signOut();
+  if(payload.mediaCleanupWarnings?.length)alert('Your account was deleted. Some old media files may need administrator cleanup.');
+  location.replace('index.html');
+ }catch(error){
+  message(error.message||'Account deletion failed.',true);
+  button.disabled=false;button.textContent='Delete My Account';
+ }
+});
+
 loadPreferences();
 </script>
 </body>
