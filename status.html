@@ -3,164 +3,105 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#075e54">
 <title>DMA 26 Chat | Status</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#091321;color:white;min-height:100vh}
-header{background:#13243a;padding:20px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #293d57}
-.logo{font-size:23px;font-weight:bold;color:#48d6b5}
-.logo span{color:white}
-header a{color:#48d6b5;text-decoration:none}
-.container{max-width:850px;margin:35px auto;padding:20px}
-h1{margin-bottom:10px}
-.subtitle{color:#aabbd0;line-height:1.6;margin-bottom:25px}
-.card{background:#13243a;border:1px solid #293d57;border-radius:16px;padding:22px;margin-bottom:22px}
-.card h2{font-size:18px;margin-bottom:18px;color:#48d6b5}
-textarea,input,select{width:100%;padding:13px;background:#091728;border:1px solid #354d69;border-radius:9px;color:white;font-size:14px;outline:none}
-textarea{min-height:100px;resize:vertical}
-.field{margin-bottom:16px}
-label{display:block;margin-bottom:8px;font-size:14px}
-button{padding:13px 19px;border:0;border-radius:9px;background:#48d6b5;color:#071a20;font-weight:bold;cursor:pointer}
-button:hover{background:#6ae7cb}
-.upload{display:block;padding:18px;border:1px dashed #48d6b5;border-radius:10px;text-align:center;color:#aabbd0;cursor:pointer}
-.upload input{display:none}
-.preview{margin-top:15px;max-width:100%;max-height:300px;border-radius:10px;display:none}
-.status-list{display:grid;gap:12px}
-.status-item{background:#0c1a2c;padding:16px;border-radius:12px;display:flex;align-items:center;gap:13px}
-.avatar{width:48px;height:48px;background:linear-gradient(135deg,#48d6b5,#3479c9);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#071a20;font-weight:bold}
-.status-info{flex:1}
-.status-info small{display:block;color:#9eafc4;margin-top:5px}
-.status-item button{padding:9px 13px}
-#notice{margin-top:15px;color:#48d6b5;font-size:13px}
-footer{text-align:center;padding:25px;color:#8292aa}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#eef3f2;color:#17252b;margin:0;min-height:100vh}
+header{background:#075e54;color:white;padding:18px 7%;display:flex;justify-content:space-between;align-items:center;gap:12px}header a{color:white;text-decoration:none}
+.container{max-width:850px;margin:30px auto;padding:0 18px}h1{margin:0 0 8px}.subtitle{color:#64747a;line-height:1.6;margin:0 0 22px}
+.card{background:white;border-radius:15px;padding:20px;margin-bottom:18px;box-shadow:0 4px 18px #102b2510}.card h2{font-size:18px;margin:0 0 15px;color:#075e54}
+label{display:block;font-size:13px;font-weight:bold;margin:12px 0 7px}textarea,input,select{width:100%;padding:12px;border:1px solid #d7e1df;border-radius:9px;font:inherit}textarea{min-height:90px;resize:vertical}
+.upload{display:block;border:1px dashed #128c7e;padding:15px;text-align:center;border-radius:9px;color:#075e54;cursor:pointer}.upload input{display:none}
+button{border:0;background:#087f72;color:white;padding:12px 17px;border-radius:9px;font-weight:bold;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}
+#preview{display:none;max-width:100%;max-height:280px;margin-top:12px;border-radius:10px}.status-list{display:grid;gap:12px}.status-item{padding:15px;border:1px solid #e5ecea;border-radius:12px;display:flex;gap:12px;align-items:flex-start}
+.avatar{width:44px;height:44px;border-radius:50%;background:#d9fdd3;color:#075e54;display:grid;place-items:center;font-weight:bold;flex-shrink:0;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}
+.status-info{flex:1;min-width:0}.status-info small{display:block;color:#718187;margin-top:4px}.status-info p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;margin:9px 0}
+.status-media{display:block;max-width:100%;max-height:300px;border-radius:9px;margin-top:10px}.meta{font-size:11px;color:#83918f;margin-top:8px}#notice{font-size:13px;color:#087f72;margin-top:12px;min-height:18px}.error{color:#b42318!important}.empty{text-align:center;color:#758480;padding:25px}
 </style>
 </head>
 <body>
-<header>
-<div class="logo">DMA 26 <span>CHAT</span></div>
-<a href="chat.html">← Back to Chats</a>
-</header>
-
+<header><strong>DMA 26 CHAT · STATUS</strong><a href="chat.html">← Back to Chats</a></header>
 <main class="container">
-<h1>Status Updates</h1>
-<p class="subtitle">Share moments, pictures, videos and music with your audience.</p>
-
+<h1>Status Updates</h1><p class="subtitle">Share a moment with other DMA 26 members. Status updates expire automatically after 24 hours.</p>
 <section class="card">
 <h2>Create a status</h2>
-
 <form id="statusForm">
-<div class="field">
-<label for="statusText">Write something</label>
-<textarea id="statusText" placeholder="What's happening?"></textarea>
-</div>
-
-<div class="field">
-<label>Choose a picture, video or music file</label>
-<label class="upload">
-＋ Select media from your device
-<input id="media" type="file" accept="image/*,video/*,audio/*">
-</label>
-<img id="preview" class="preview" alt="Selected media preview">
-<p id="fileInfo" style="color:#9eafc4;margin-top:9px;font-size:12px"></p>
-</div>
-
-<div class="field">
-<label for="audience">Who can see your status?</label>
-<select id="audience">
-<option>My contacts</option>
-<option>Selected contacts</option>
-<option>Everyone</option>
-<option>Only me</option>
-</select>
-</div>
-
-<button type="submit">Share Status</button>
-<p id="notice"></p>
+<label for="statusText">Your message</label><textarea id="statusText" maxlength="700" placeholder="What's happening?"></textarea>
+<label>Photo, video or audio (optional)</label>
+<label class="upload">＋ Choose media from your device<input id="media" type="file" accept="image/*,video/mp4,video/webm,audio/*"></label>
+<div id="fileInfo" class="meta"></div><div id="previewWrap"></div>
+<label for="audience">Who can see it?</label><select id="audience"><option value="everyone">All DMA 26 members</option><option value="only_me">Only me (private draft)</option></select>
+<p style="margin-top:14px"><button id="shareButton" type="submit">Share Status</button></p><p id="notice" role="status"></p>
 </form>
 </section>
-
-<section class="card">
-<h2>Recent status updates</h2>
-<div class="status-list" id="statusList">
-<div class="status-item">
-<div class="avatar">AM</div>
-<div class="status-info">
-<strong>Alex Morgan</strong>
-<small>Enjoying my day!</small>
-</div>
-<button type="button">View</button>
-</div>
-
-<div class="status-item">
-<div class="avatar">SJ</div>
-<div class="status-info">
-<strong>Sarah James</strong>
-<small>New moments, new memories.</small>
-</div>
-<button type="button">View</button>
-</div>
-</div>
-</section>
+<section class="card"><h2>Recent status updates</h2><div class="status-list" id="statusList"><div class="empty">Loading status updates...</div></div></section>
 </main>
-
-<footer>© 2026 DMA 26 Chat</footer>
-
 <script>
-const media=document.getElementById("media");
-const preview=document.getElementById("preview");
-const fileInfo=document.getElementById("fileInfo");
-
-media.addEventListener("change",function(){
- const file=this.files[0];
- if(!file)return;
-
- fileInfo.textContent="Selected: "+file.name;
- preview.style.display="none";
- preview.removeAttribute("src");
-
- if(file.type.startsWith("image/")){
-  preview.src=URL.createObjectURL(file);
-  preview.style.display="block";
- }
+const SUPABASE_URL='https://yfjvqxnrohqxyghbytfn.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_zYrO-tjmnhybxD_N_E0svg_ZP5hgZuX';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let me=null,selectedFile=null,previewUrl=null;
+const $=id=>document.getElementById(id);
+function say(message,error=false){$('notice').textContent=message;$('notice').classList.toggle('error',error);}
+function node(tag,value){const e=document.createElement(tag);e.textContent=value||'';return e;}
+async function init(){const {data,error}=await db.auth.getUser();if(error||!data.user){location.replace('login.html');return;}me=data.user;await loadStatuses();}
+$('media').addEventListener('change',()=>{
+ selectedFile=$('media').files?.[0]||null;$('previewWrap').innerHTML='';$('fileInfo').textContent=selectedFile?'Selected: '+selectedFile.name:'';
+ if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;if(!selectedFile)return;
+ if(selectedFile.size>50*1024*1024){say('Media must be 50 MB or smaller.',true);selectedFile=null;$('media').value='';$('fileInfo').textContent='';return;}
+ if(selectedFile.type.startsWith('image/')){const img=document.createElement('img');img.id='preview';img.src=URL.createObjectURL(selectedFile);img.style.display='block';$('previewWrap').appendChild(img);}
 });
-
-document.getElementById("statusForm").addEventListener("submit",function(e){
- e.preventDefault();
-
- const text=document.getElementById("statusText").value.trim();
- const file=media.files[0];
-
- if(!text&&!file){
-  document.getElementById("notice").textContent="Please write something or select a media file.";
-  return;
- }
-
- const item=document.createElement("div");
- item.className="status-item";
-
- const avatar=document.createElement("div");
- avatar.className="avatar";
- avatar.textContent="ME";
-
- const info=document.createElement("div");
- info.className="status-info";
-
- const name=document.createElement("strong");
- name.textContent="My Status";
-
- const description=document.createElement("small");
- description.textContent=text || file.name;
-
- info.append(name,description);
- item.append(avatar,info);
-
- document.getElementById("statusList").prepend(item);
- document.getElementById("notice").textContent="Status preview added on this device. Publishing to other users will be connected later.";
-
- this.reset();
- preview.style.display="none";
- fileInfo.textContent="";
+$('statusForm').addEventListener('submit',async e=>{
+ e.preventDefault();const text=$('statusText').value.trim();if(!text&&!selectedFile){say('Write a message or choose a media file.',true);return;}
+ const button=$('shareButton');button.disabled=true;button.textContent='Publishing...';let path=null;
+ try{
+  let mediaType='text';
+  if(selectedFile){
+   mediaType=selectedFile.type.startsWith('image/')?'image':selectedFile.type.startsWith('video/')?'video':'audio';
+   const safe=selectedFile.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+   path=me.id+'/'+Date.now()+'-'+safe;
+   const {error}=await db.storage.from('status-media').upload(path,selectedFile,{contentType:selectedFile.type,upsert:false});
+   if(error)throw error;
+  }
+  const {error}=await db.from('statuses').insert({user_id:me.id,text_content:text||null,media_path:path,media_type:mediaType,audience:$('audience').value});
+  if(error)throw error;
+  $('statusText').value='';$('media').value='';selectedFile=null;$('fileInfo').textContent='';$('previewWrap').innerHTML='';$('audience').value='everyone';
+  say('Your status has been shared.');await loadStatuses();
+ }catch(error){if(path)await db.storage.from('status-media').remove([path]);say('Could not publish status: '+(error.message||'Please try again.'),true);}
+ finally{button.disabled=false;button.textContent='Share Status';}
 });
+async function loadStatuses(){
+ const list=$('statusList');list.innerHTML='<div class="empty">Loading status updates...</div>';
+ const {data:statuses,error}=await db.from('statuses').select('id,user_id,text_content,media_path,media_type,audience,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(100);
+ if(error){list.textContent='Could not load statuses: '+error.message+' (the status database setup may still need to be applied).';return;}
+ if(!statuses?.length){list.innerHTML='<div class="empty">No active status updates yet. Share the first one.</div>';return;}
+ const userIds=[...new Set(statuses.map(s=>s.user_id))];
+ const {data:profiles}=await db.from('profiles').select('id,nickname,avatar_url').in('id',userIds);
+ const byId=new Map((profiles||[]).map(p=>[p.id,p]));list.innerHTML='';
+ for(const status of statuses){
+  const profile=byId.get(status.user_id)||{};const card=document.createElement('article');card.className='status-item';
+  const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=(profile.nickname||'DM').slice(0,1).toUpperCase();
+  if(profile.avatar_url){const img=document.createElement('img');img.src=profile.avatar_url;img.alt='';avatar.textContent='';avatar.appendChild(img);}
+  const info=document.createElement('div');info.className='status-info';info.appendChild(node('strong',profile.nickname||(status.user_id===me.id?'My Status':'DMA 26 member')));
+  const age=Math.max(1,Math.round((Date.now()-new Date(status.created_at).getTime())/60000));
+  info.appendChild(node('small',age<60?age+' min ago':Math.round(age/60)+' hr ago'));
+  if(status.text_content)info.appendChild(node('p',status.text_content));
+  if(status.media_path){
+   const {data:urlData,error:urlError}=await db.storage.from('status-media').createSignedUrl(status.media_path,3600);
+   if(!urlError&&urlData?.signedUrl){
+    let media;if(status.media_type==='image'){media=document.createElement('img');media.alt='Status image';}
+    else if(status.media_type==='video'){media=document.createElement('video');media.controls=true;}
+    else{media=document.createElement('audio');media.controls=true;}
+    media.src=urlData.signedUrl;media.className='status-media';info.appendChild(media);
+   }else info.appendChild(node('small','Media is unavailable.'));
+  }
+  info.appendChild(node('div',status.user_id===me.id?(status.audience==='only_me'?'Private · Only you':'Visible to DMA 26 members'):''));
+  card.append(avatar,info);list.appendChild(card);
+  if(status.user_id!==me.id){const {error:viewError}=await db.from('status_views').insert({status_id:status.id,viewer_id:me.id});if(viewError&&viewError.code!=='23505')console.warn('Status view not recorded',viewError.message);}
+ }
+}
+init();
 </script>
 </body>
 </html>
