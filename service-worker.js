@@ -4,8 +4,6 @@ self.addEventListener("push", event => {
   const title = payload.title || "DMA 26 Chat";
   const options = {
     body: payload.body || "You have a new notification.",
-    icon: "/icons/icon-192.png",
-    badge: "/icons/icon-192.png",
     data: { url: payload.url || "/notifications.html" },
     tag: "dma26-chat-notification",
     renotify: true
