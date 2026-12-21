@@ -1,0 +1,10 @@
+{
+  "name": "dma26-chat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DMA 26 Chat Netlify server functions",
+  "dependencies": {
+    "livekit-server-sdk": "^2.9.6",
+    "web-push": "^3.6.7"
+  }
+}
