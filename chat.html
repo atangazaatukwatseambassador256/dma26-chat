@@ -722,7 +722,16 @@ async function subscribeToCalls(conversationId){
    document.getElementById("callStatus").textContent=payload.type==="reject"?"Call declined":"Call ended";
    cleanupCall(false);
   }
- }).subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")showNotice("Call signaling is unavailable. Check the Supabase call-channel migration.",true);});
+ });
+ const ready=await new Promise(resolve=>{
+  let settled=false;const finish=value=>{if(settled)return;settled=true;clearTimeout(timer);resolve(value);};
+  const timer=setTimeout(()=>finish(false),7000);
+  callChannel.subscribe(status=>{
+   if(status==="SUBSCRIBED")finish(true);
+   else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")finish(false);
+  });
+ });
+ if(!ready)showNotice("Call signaling is unavailable. Apply the Supabase migration and try again.",true);
 }
 async function sendCallSignal(type,extra={}){
  if(!callChannel||!activeCall)return;
