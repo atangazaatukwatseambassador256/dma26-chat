@@ -54,6 +54,7 @@ button,input{font:inherit}button{cursor:pointer}
 .read-tick{font-weight:bold;color:#667781;letter-spacing:-2px}.read-tick.read{color:#34a9d2}
 .message-media{display:block;max-width:100%;max-height:340px;border-radius:7px;margin-top:3px}
 .message video{width:100%;max-width:420px;background:#111}
+.message audio{display:block;width:min(300px,100%);margin-top:5px}
 .file-link{display:flex;align-items:center;gap:10px;padding:12px;background:#ffffff80;border-radius:8px;color:#075e54;text-decoration:none;min-width:180px;overflow-wrap:anywhere}
 .file-icon{font-size:26px}
 .file-name{font-size:13px;font-weight:bold;overflow-wrap:anywhere}
@@ -143,10 +144,11 @@ button,input{font:inherit}button{cursor:pointer}
  <form class="composer" id="messageForm">
   <button type="button" class="composer-action" title="Emoji" id="emojiButton">☺</button>
   <input id="messageInput" placeholder="Select a chat first..." autocomplete="off" disabled>
-  <button type="button" class="composer-action" title="Photos, videos and documents" id="attachmentButton">＋</button>
+  <button type="button" class="composer-action" title="Record a voice note" id="voiceNoteButton">🎙</button>
+  <button type="button" class="composer-action" title="Photos, videos, audio and documents" id="attachmentButton">＋</button>
   <button class="send" id="sendButton" type="submit" disabled>➤</button>
  </form>
- <input type="file" id="fileInput" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv">
+ <input type="file" id="fileInput" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv">
 </main>
 </div>
 
@@ -581,6 +583,8 @@ async function renderMessage(message){
    video.preload="metadata";
    video.className="message-media";
    content.appendChild(video);
+  }else if(type==="audio"){
+   const audio=document.createElement("audio");audio.src=url;audio.controls=true;audio.preload="metadata";audio.style.maxWidth="100%";content.appendChild(audio);
   }else if(type==="document"){
    const link=document.createElement("a");
    link.href=url;
@@ -675,6 +679,39 @@ document.getElementById("messageForm").addEventListener("submit",async event=>{
  showNotice("Message sent.");
 });
 
+/* VOICE NOTES */
+let mediaRecorder=null,recordedChunks=[];
+const voiceNoteButton=document.getElementById("voiceNoteButton");
+voiceNoteButton.addEventListener("click",async()=>{
+ if(!currentConversation||!currentUser){showNotice("Open a conversation before recording a voice note.",true);return;}
+ if(mediaRecorder&&mediaRecorder.state==="recording"){mediaRecorder.stop();return;}
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){showNotice("Voice recording is not supported in this browser.",true);return;}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const mimeType=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":"audio/webm";
+  mediaRecorder=new MediaRecorder(stream,{mimeType});recordedChunks=[];
+  mediaRecorder.ondataavailable=event=>{if(event.data?.size)recordedChunks.push(event.data);};
+  mediaRecorder.onstop=async()=>{
+   stream.getTracks().forEach(track=>track.stop());
+   voiceNoteButton.textContent="🎙";voiceNoteButton.title="Record a voice note";
+   const blob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||"audio/webm"});
+   if(!blob.size){showNotice("No voice note was recorded.",true);return;}
+   const path=currentConversation.id+"/"+currentUser.id+"/"+Date.now()+"-voice-note.webm";
+   voiceNoteButton.disabled=true;uploadProgress.textContent="Uploading voice note...";
+   try{
+    const {error:uploadError}=await supabaseClient.storage.from("chat-media").upload(path,blob,{contentType:blob.type,upsert:false});
+    if(uploadError)throw uploadError;
+    const {data,error}=await supabaseClient.from("messages").insert({conversation_id:currentConversation.id,sender_id:currentUser.id,content:path,message_type:"audio"}).select("id,conversation_id,sender_id,content,message_type,created_at").single();
+    if(error){await supabaseClient.storage.from("chat-media").remove([path]);throw error;}
+    if(data&&!messagesElement.querySelector('[data-message-id="'+data.id+'"]')){if(messagesElement.querySelector(".empty"))messagesElement.innerHTML="";await renderMessage(data);scrollMessages();}
+    showNotice("Voice note sent.");
+   }catch(error){showNotice("Voice note failed: "+(error.message||"Please try again."),true);}
+   finally{voiceNoteButton.disabled=false;uploadProgress.textContent="";}
+  };
+  mediaRecorder.start();voiceNoteButton.textContent="■";voiceNoteButton.title="Stop and send voice note";showNotice("Recording... click the square to stop and send.");
+ }catch(error){showNotice("Microphone access failed: "+(error.message||"Check your browser permission."),true);}
+});
+
 /* ATTACHMENT UPLOAD */
 document.getElementById("attachmentButton").addEventListener("click",()=>{
  if(!currentConversation){
@@ -695,7 +732,8 @@ fileInput.addEventListener("change",async()=>{
 
  const isImage=file.type.startsWith("image/");
  const isVideo=file.type.startsWith("video/");
- const isDocument=!isImage&&!isVideo;
+ const isAudio=file.type.startsWith("audio/");
+ const isDocument=!isImage&&!isVideo&&!isAudio;
 
  if(!isImage&&!isVideo&&!isDocument){
   showNotice("This file type is not supported.",true);
@@ -710,7 +748,7 @@ fileInput.addEventListener("change",async()=>{
   return;
  }
 
- const messageType=isImage?"image":isVideo?"video":"document";
+ const messageType=isImage?"image":isVideo?"video":isAudio?"audio":"document";
  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
  const storagePath=currentConversation.id+"/"+currentUser.id+"/"+Date.now()+"-"+safeName;
 
