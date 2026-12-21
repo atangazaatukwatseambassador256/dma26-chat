@@ -66,6 +66,7 @@ const searchButton = document.getElementById('searchButton');
 const results = document.getElementById('results');
 
 let currentUser = null;
+let blockedUsers = new Set();
 
 async function initialize() {
   const { data, error } = await supabaseClient.auth.getUser();
@@ -76,6 +77,8 @@ async function initialize() {
   }
 
   currentUser = data.user;
+  const {data:blocks,error:blockError}=await supabaseClient.from('user_blocks').select('blocked_id').eq('blocker_id',currentUser.id);
+  if(!blockError)blockedUsers=new Set((blocks||[]).map(row=>row.blocked_id));
 }
 
 function showMessage(message) {
@@ -178,9 +181,34 @@ async function searchPeople() {
         }
       });
 
+      if(blockedUsers.has(person.id)){
+        addButton.textContent='Blocked';
+        addButton.disabled=true;
+      }
+      const blockButton=document.createElement('button');
+      blockButton.textContent=blockedUsers.has(person.id)?'Unblock':'Block';
+      blockButton.style.background=blockedUsers.has(person.id)?'#536176':'#b42318';
+      blockButton.style.color='white';
+      blockButton.addEventListener('click',async()=>{
+        blockButton.disabled=true;
+        try{
+          const action=blockedUsers.has(person.id)?'dma26_unblock_user':'dma26_block_user';
+          const {error}=await supabaseClient.rpc(action,{target_user:person.id});
+          if(error)throw error;
+          if(action==='dma26_block_user'){
+            blockedUsers.add(person.id);addButton.textContent='Blocked';addButton.disabled=true;
+            blockButton.textContent='Unblock';blockButton.style.background='#536176';
+          }else{
+            blockedUsers.delete(person.id);addButton.textContent='Add Contact';addButton.disabled=false;
+            blockButton.textContent='Block';blockButton.style.background='#b42318';
+          }
+        }catch(error){alert('Could not update block settings: '+error.message);}
+        finally{blockButton.disabled=false;}
+      });
       card.appendChild(avatar);
       card.appendChild(details);
       card.appendChild(addButton);
+      card.appendChild(blockButton);
       results.appendChild(card);
     }
 
