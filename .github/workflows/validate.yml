@@ -52,9 +52,11 @@ jobs:
       - name: Check Supabase migration structure
         shell: bash
         run: |
+          python3 -m pip install --quiet pglast
           python3 - <<'PY'
           from pathlib import Path
           import re, sys
+          from pglast import parse_sql
           files = list(Path('supabase/migrations').glob('*.sql'))
           if not files:
               raise SystemExit('No Supabase migration found.')
