@@ -25,8 +25,18 @@ export default async function pushSubscription(request) {
     };
     const body = await request.json();
     const endpoint = body?.subscription?.endpoint || body?.endpoint;
-    if (typeof endpoint !== "string" || !endpoint.startsWith("https://")) {
-      return json(400, { error: "A valid HTTPS push endpoint is required." });
+    let endpointUrl;
+    try { endpointUrl = new URL(endpoint); } catch (_) { return json(400, { error: "A valid HTTPS push endpoint is required." }); }
+    const host = endpointUrl.hostname.toLowerCase();
+    const allowedHost = host === "fcm.googleapis.com"
+      || host === "web.push.apple.com"
+      || host === "updates.push.services.mozilla.com"
+      || host.endsWith(".push.services.mozilla.com")
+      || host.endsWith(".notify.windows.com");
+    if (endpointUrl.protocol !== "https:" || endpointUrl.port && endpointUrl.port !== "443"
+      || endpointUrl.username || endpointUrl.password || endpointUrl.hash
+      || endpointUrl.href.length > 4096 || !allowedHost) {
+      return json(400, { error: "This browser push provider is not supported." });
     }
 
     if (request.method === "DELETE") {
