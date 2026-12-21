@@ -54,21 +54,44 @@ export default async function deleteAccount(request) {
     if (!user?.id) return response(401, { error: "No authenticated account was found." });
 
     const queryHeaders = adminHeaders;
-    const [profileResponse, statusesResponse, messagesResponse] = await Promise.all([
-      fetch(base + "/rest/v1/profiles?id=eq." + encodeURIComponent(user.id) + "&select=avatar_url", { headers: queryHeaders }),
-      fetch(base + "/rest/v1/statuses?user_id=eq." + encodeURIComponent(user.id) + "&select=media_path", { headers: queryHeaders }),
-      fetch(base + "/rest/v1/messages?sender_id=eq." + encodeURIComponent(user.id) + "&message_type=neq.text&select=content", { headers: queryHeaders })
-    ]);
-
-    const [profiles, statuses, messages] = await Promise.all([
-      profileResponse.ok ? profileResponse.json() : [],
-      statusesResponse.ok ? statusesResponse.json() : [],
-      messagesResponse.ok ? messagesResponse.json() : []
+    const readRows = async path => {
+      const result = await fetch(base + path, { headers: queryHeaders });
+      if (!result.ok) throw new Error("Could not prepare account data cleanup (HTTP " + result.status + ").");
+      return result.json();
+    };
+    const [profiles, statuses, messages, adminGroups] = await Promise.all([
+      readRows("/rest/v1/profiles?id=eq." + encodeURIComponent(user.id) + "&select=avatar_url"),
+      readRows("/rest/v1/statuses?user_id=eq." + encodeURIComponent(user.id) + "&select=media_path"),
+      readRows("/rest/v1/messages?sender_id=eq." + encodeURIComponent(user.id) + "&message_type=neq.text&select=content"),
+      readRows("/rest/v1/group_admins?user_id=eq." + encodeURIComponent(user.id) + "&select=conversation_id")
     ]);
 
     const profilePaths = (profiles || []).map(row => storagePath(row.avatar_url)).filter(Boolean);
     const statusPaths = (statuses || []).map(row => row.media_path).filter(Boolean);
     const chatPaths = (messages || []).map(row => row.content).filter(value => typeof value === "string" && value.includes("/"));
+
+    // Keep surviving groups manageable: transfer sole-admin groups to another
+    // current member, and remove groups that would otherwise have no members.
+    for (const group of adminGroups || []) {
+      const conversationId = group.conversation_id;
+      const otherAdmins = await readRows("/rest/v1/group_admins?conversation_id=eq." + encodeURIComponent(conversationId) + "&user_id=neq." + encodeURIComponent(user.id) + "&select=user_id&limit=1");
+      if (otherAdmins.length) continue;
+      const otherMembers = await readRows("/rest/v1/conversation_members?conversation_id=eq." + encodeURIComponent(conversationId) + "&user_id=neq." + encodeURIComponent(user.id) + "&select=user_id&limit=1");
+      if (!otherMembers.length) {
+        const removedGroup = await fetch(base + "/rest/v1/conversations?id=eq." + encodeURIComponent(conversationId), {
+          method: "DELETE",
+          headers: { ...adminHeaders, Prefer: "return=minimal" }
+        });
+        if (!removedGroup.ok) throw new Error("Could not clean up a group owned only by this account.");
+      } else {
+        const promoted = await fetch(base + "/rest/v1/group_admins", {
+          method: "POST",
+          headers: { ...adminHeaders, "content-type": "application/json", Prefer: "resolution=ignore-duplicates,return=minimal" },
+          body: JSON.stringify({ conversation_id: conversationId, user_id: otherMembers[0].user_id })
+        });
+        if (!promoted.ok) throw new Error("Could not transfer group administration before account deletion.");
+      }
+    }
 
     const deleted = await fetch(base + "/auth/v1/admin/users/" + encodeURIComponent(user.id), {
       method: "DELETE",
