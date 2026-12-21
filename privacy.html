@@ -186,7 +186,7 @@ document.getElementById('deleteAccountButton').addEventListener('click',async()=
   });
   const payload=await result.json().catch(()=>({}));
   if(!result.ok||payload.deleted!==true)throw new Error(payload.error||'Account deletion failed.');
-  await db.auth.signOut();
+  try{await db.auth.signOut();}catch(_){}
   if(payload.mediaCleanupWarnings?.length)alert('Your account was deleted. Some old media files may need administrator cleanup.');
   location.replace('index.html');
  }catch(error){
