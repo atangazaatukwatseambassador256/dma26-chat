@@ -755,5 +755,24 @@ begin
   return true;
 end;
 $$;
+drop function if exists public.dma26_can_receive_direct_call(uuid);
 revoke all on function public.dma26_can_receive_direct_call(uuid, uuid) from public;
 grant execute on function public.dma26_can_receive_direct_call(uuid, uuid) to authenticated;
+
+
+-- Remove the earlier database-only status cleanup job if a previous migration
+-- revision scheduled it. Netlify now removes both expired rows and media.
+do $$
+declare
+  old_job record;
+begin
+  if to_regclass('cron.job') is not null then
+    for old_job in execute
+      'select jobid from cron.job where jobname = ''dma26-expire-statuses'''
+    loop
+      execute 'select cron.unschedule($1)' using old_job.jobid;
+    end loop;
+  end if;
+end;
+$$;
+drop function if exists public.dma26_cleanup_expired_statuses();
