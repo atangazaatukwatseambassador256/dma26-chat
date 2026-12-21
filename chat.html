@@ -426,6 +426,8 @@ async function openConversation(conversation){
  if(!conversation.is_group){
   const {data:blockState,error:blockError}=await supabaseClient.rpc('dma26_conversation_has_block',{target_conversation:conversation.id,actor:currentUser.id});
   if(!blockError)conversationBlocked=!!blockState;
+  const {data:privacyState,error:privacyError}=await supabaseClient.rpc('dma26_conversation_restricts_sender',{target_conversation:conversation.id,actor:currentUser.id});
+  if(!privacyError&&privacyState)conversationBlocked=true;
  }
  renderConversationList();
  document.getElementById("chatName").textContent=conversation.displayTitle;
@@ -436,8 +438,8 @@ async function openConversation(conversation){
  messageInput.disabled=conversationBlocked;sendButton.disabled=conversationBlocked;
  document.getElementById('voiceNoteButton').disabled=conversationBlocked;
  document.getElementById('attachmentButton').disabled=conversationBlocked;
- messageInput.placeholder=conversationBlocked?'Messaging unavailable because one of you blocked the other.':'Type a message...';
- if(conversationBlocked)showNotice('This private conversation is blocked. Unblock the account in Find People to message again.',true);
+ messageInput.placeholder=conversationBlocked?'Messaging unavailable because of a block or the other member's privacy settings.':'Type a message...';
+ if(conversationBlocked)showNotice('This private conversation is unavailable because of a block or the other member's privacy settings.',true);
  document.body.classList.add("show-chat");
  if(messageSubscription){
   await supabaseClient.removeChannel(messageSubscription);
