@@ -734,3 +734,73 @@ begin
 end;
 $$;
 drop function if exists public.dma26_cleanup_expired_statuses();
+
+
+-- Role-gated in-app report moderation. Only trusted Supabase Auth app_metadata
+-- with role=admin can list reports or change their moderation status.
+create or replace function public.dma26_admin_list_reports()
+returns table (
+  report_id uuid,
+  reporter_id uuid,
+  reporter_nickname text,
+  reported_user_id uuid,
+  reported_nickname text,
+  reason text,
+  details text,
+  created_at timestamptz,
+  status text
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') <> 'admin' then
+    raise exception 'Administrator access is required.';
+  end if;
+
+  return query
+  select
+    r.id,
+    r.reporter_id,
+    coalesce(reporter.nickname, 'Deleted or unavailable account'),
+    r.reported_user_id,
+    coalesce(reported.nickname, 'Deleted or unavailable account'),
+    r.reason,
+    r.details,
+    r.created_at,
+    r.status
+  from public.user_reports r
+  left join public.profiles reporter on reporter.id = r.reporter_id
+  left join public.profiles reported on reported.id = r.reported_user_id
+  order by r.created_at desc;
+end;
+$$;
+revoke all on function public.dma26_admin_list_reports() from public;
+grant execute on function public.dma26_admin_list_reports() to authenticated;
+
+create or replace function public.dma26_admin_update_report(
+  target_report uuid,
+  new_status text
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') <> 'admin' then
+    raise exception 'Administrator access is required.';
+  end if;
+  if new_status not in ('open', 'reviewing', 'resolved', 'dismissed') then
+    raise exception 'Invalid report status.';
+  end if;
+  update public.user_reports
+  set status = new_status
+  where id = target_report;
+  return found;
+end;
+$$;
+revoke all on function public.dma26_admin_update_report(uuid, text) from public;
+grant execute on function public.dma26_admin_update_report(uuid, text) to authenticated;
