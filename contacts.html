@@ -130,15 +130,18 @@ async function searchPeople() {
       avatar.textContent = initial;
 
       if (person.avatar_url) {
-        const img = document.createElement('img');
-        img.src = person.avatar_url;
-        img.alt = 'Profile picture';
-        img.onerror = () => {
-          img.remove();
-          avatar.textContent = initial;
-        };
-        avatar.textContent = '';
-        avatar.appendChild(img);
+        const marker='/storage/v1/object/public/profile-pictures/';
+        const signedMarker='/storage/v1/object/sign/profile-pictures/';
+        const path=person.avatar_url.includes(marker)?decodeURIComponent(person.avatar_url.split(marker).pop().split('?')[0]):person.avatar_url.includes(signedMarker)?decodeURIComponent(person.avatar_url.split(signedMarker).pop().split('?')[0]):person.avatar_url;
+        const {data:photoData,error:photoError}=await supabaseClient.storage.from('profile-pictures').createSignedUrl(path,3600);
+        if(!photoError&&photoData?.signedUrl){
+          const img = document.createElement('img');
+          img.src = photoData.signedUrl;
+          img.alt = 'Profile picture';
+          img.onerror = () => { img.remove(); avatar.textContent = initial; };
+          avatar.textContent = '';
+          avatar.appendChild(img);
+        }
       }
 
       const details = document.createElement('div');
