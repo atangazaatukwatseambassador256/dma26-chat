@@ -17,7 +17,7 @@ button{background:#087f8c;color:white;border:0;padding:12px 18px;border-radius:1
 #peopleResults{display:grid;gap:8px;margin:8px 0 15px}.person{display:flex;align-items:center;gap:10px;padding:10px;background:#f5f8fa;border-radius:9px}.person span{flex:1}.person small{color:#718096}
 .selected{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 15px}.chip{background:#e3f5ef;color:#075e54;padding:7px 10px;border-radius:20px;font-size:12px}
 .group-list{display:grid;gap:12px}.group-card{display:flex;align-items:center;gap:15px;margin:0}.avatar{width:54px;height:54px;border-radius:15px;background:linear-gradient(135deg,#087f8c,#23b69b);color:white;display:grid;place-items:center;font-size:22px;font-weight:bold;flex-shrink:0}.group-info{flex:1;min-width:0}.group-info h3{margin:0 0 6px}.group-info p{color:#748094;font-size:13px}.empty{padding:25px;text-align:center;color:#748094;background:white;border-radius:12px}
-#notice{margin-top:12px;color:#087f8c;font-size:13px;min-height:18px}.error{color:#b42318!important}
+#notice{margin-top:12px;color:#087f8c;font-size:13px;min-height:18px}.group-actions{display:flex;gap:8px;flex-wrap:wrap}.group-actions button{padding:10px 13px}.danger{background:#b42318}.modal-bg{display:none;position:fixed;inset:0;background:#071b2288;z-index:20;align-items:center;justify-content:center;padding:16px}.modal-bg.open{display:flex}.modal{background:white;color:#172033;width:min(620px,100%);max-height:90vh;overflow:auto;border-radius:16px;padding:22px}.modal h2{margin:0 0 15px}.modal-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.modal-top button{padding:7px 11px}.member-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #edf0f4}.member-row strong{flex:1}.member-row small{color:#68778b}.member-row button{padding:8px 10px;font-size:12px}.modal-note{font-size:12px;color:#68778b;line-height:1.5;margin:8px 0 12px}.modal input{margin-bottom:8px}{color:#b42318!important}
 @media(max-width:550px){header{padding:18px}.group-card{align-items:flex-start;flex-wrap:wrap}.group-card button{width:100%}}
 </style>
 </head>
@@ -37,11 +37,20 @@ button{background:#087f8c;color:white;border:0;padding:12px 18px;border-radius:1
 <h3 style="margin:28px 0 14px">Your Groups</h3>
 <section id="groupsList" class="group-list"><div class="empty">Loading your groups...</div></section>
 </main>
+<div class="modal-bg" id="manageModal"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="manageTitle">
+ <div class="modal-top"><h2 id="manageTitle">Group settings</h2><button type="button" id="closeManage">Close</button></div>
+ <p class="modal-note" id="manageRole"></p>
+ <div id="renameArea"><input id="renameInput" maxlength="60" placeholder="Group name"><button type="button" id="renameButton">Save group name</button></div>
+ <h3 style="margin:20px 0 8px">Members and administrators</h3><div id="memberRows"></div>
+ <div id="addMemberArea"><h3 style="margin:18px 0 8px">Add members</h3><input id="addMemberSearch" type="search" placeholder="Search DMA 26 members by nickname"><div id="addMemberResults"></div></div>
+ <p id="manageNotice" role="status" class="modal-note"></p>
+ <div class="group-actions" style="margin-top:16px"><button type="button" id="leaveGroup" class="danger">Leave Group</button><button type="button" id="deleteGroup" class="danger">Delete Group</button></div>
+</section></div>
 <script>
 const SUPABASE_URL='https://yfjvqxnrohqxyghbytfn.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_zYrO-tjmnhybxD_N_E0svg_ZP5hgZuX';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let me=null,selected=new Map(),searchTimer=null;
+let me=null,selected=new Map(),searchTimer=null,manageGroup=null,manageIsAdmin=false,manageAdmins=new Set(),manageSearchTimer=null;
 const $=id=>document.getElementById(id);
 function notice(message,isError=false){$('notice').textContent=message;$('notice').classList.toggle('error',isError);}
 function safeText(tag,value){const el=document.createElement(tag);el.textContent=value||'';return el;}
@@ -66,8 +75,10 @@ async function loadGroups(){
   const avatar=safeText('div',(group.group_name||'G').charAt(0).toUpperCase());avatar.className='avatar';
   const info=document.createElement('div');info.className='group-info';
   info.append(safeText('h3',group.group_name||'Group conversation'),safeText('p','Group conversation · DMA 26 Chat'));
+  const actions=document.createElement('div');actions.className='group-actions';
   const open=document.createElement('button');open.textContent='Open Group';open.addEventListener('click',()=>location.href='chat.html?conversation='+encodeURIComponent(group.id));
-  card.append(avatar,info,open);list.appendChild(card);
+  const manage=document.createElement('button');manage.textContent='Manage';manage.addEventListener('click',()=>openGroupManager(group));
+  actions.append(open,manage);card.append(avatar,info,actions);list.appendChild(card);
  }
 }
 function renderSelected(){
@@ -113,6 +124,80 @@ $('createButton').addEventListener('click',async()=>{
   notice('Could not create group: '+(error.message||'Please try again.'),true);
  }finally{button.disabled=false;button.textContent='Create Group';}
 });
+
+function manageSay(message,isError=false){$('manageNotice').textContent=message;$('manageNotice').style.color=isError?'#b42318':'#087f8c';}
+async function openGroupManager(group){
+ manageGroup=group;$('manageTitle').textContent=group.group_name||'Group settings';$('renameInput').value=group.group_name||'';
+ $('manageNotice').textContent='Loading group members...';$('manageModal').classList.add('open');
+ const [{data:admins,error:adminError},{data:members,error:memberError}]=await Promise.all([
+  db.from('group_admins').select('user_id').eq('conversation_id',group.id),
+  db.rpc('get_conversation_members',{target_conversation:group.id})
+ ]);
+ if(adminError||memberError){manageSay('Could not load group details: '+(adminError||memberError).message,true);return;}
+ manageAdmins=new Set((admins||[]).map(x=>x.user_id));manageIsAdmin=manageAdmins.has(me.id);
+ $('manageRole').textContent=manageIsAdmin?'You are a group administrator. You can rename the group and manage members.':'You are a group member. You can view members or leave the group.';
+ $('renameArea').style.display=manageIsAdmin?'block':'none';$('addMemberArea').style.display=manageIsAdmin?'block':'none';$('deleteGroup').style.display=manageIsAdmin?'inline-block':'none';
+ renderGroupMembers(members||[]);manageSay('');
+}
+function renderGroupMembers(members){
+ const box=$('memberRows');box.innerHTML='';
+ if(!members.length){box.textContent='No members found.';return;}
+ for(const member of members){
+  const row=document.createElement('div');row.className='member-row';
+  const name=document.createElement('strong');name.textContent=member.nickname||'DMA 26 member';
+  const role=document.createElement('small');role.textContent=manageAdmins.has(member.user_id)?'Admin':'Member';
+  row.append(name,role);
+  if(manageIsAdmin&&member.user_id!==me.id){
+   const roleButton=document.createElement('button');roleButton.textContent=manageAdmins.has(member.user_id)?'Remove admin':'Make admin';
+   roleButton.addEventListener('click',()=>runGroupAction(member.user_id,manageAdmins.has(member.user_id)?'demote':'promote'));
+   const remove=document.createElement('button');remove.className='danger';remove.textContent='Remove';remove.addEventListener('click',()=>{if(confirm('Remove '+(member.nickname||'this member')+' from the group?'))runGroupAction(member.user_id,'remove');});
+   row.append(roleButton,remove);
+  }
+  box.appendChild(row);
+ }
+}
+async function reloadManagedGroup(){if(!manageGroup)return;await openGroupManager(manageGroup);}
+async function runGroupAction(userId,action){
+ if(!manageGroup)return;
+ manageSay('Updating group...');const {error}=await db.rpc('dma26_group_admin_action',{target_conversation:manageGroup.id,target_user:userId,action});
+ if(error){manageSay(error.message,true);return;}
+ manageSay('Group updated.');await reloadManagedGroup();await loadGroups();
+}
+async function searchGroupMembers(){
+ const q=$('addMemberSearch').value.trim(),box=$('addMemberResults');box.innerHTML='';
+ if(q.length<2)return;
+ const {data,error}=await db.from('profiles').select('id,nickname').ilike('nickname','%'+q+'%').neq('id',me.id).order('nickname').limit(12);
+ if(error){manageSay('Member search failed: '+error.message,true);return;}
+ const existing=await db.from('conversation_members').select('user_id').eq('conversation_id',manageGroup.id);
+ const memberIds=new Set((existing.data||[]).map(x=>x.user_id));
+ for(const person of data||[]){
+  if(memberIds.has(person.id))continue;
+  const row=document.createElement('div');row.className='member-row';const name=document.createElement('strong');name.textContent=person.nickname||'DMA 26 member';
+  const add=document.createElement('button');add.textContent='Add';add.addEventListener('click',()=>runGroupAction(person.id,'add'));row.append(name,add);box.appendChild(row);
+ }
+ if(!box.children.length)box.textContent='No new matching members found.';
+}
+$('closeManage').addEventListener('click',()=>$('manageModal').classList.remove('open'));
+$('manageModal').addEventListener('click',e=>{if(e.target===$('manageModal'))$('manageModal').classList.remove('open');});
+$('addMemberSearch').addEventListener('input',()=>{clearTimeout(manageSearchTimer);manageSearchTimer=setTimeout(searchGroupMembers,250);});
+$('renameButton').addEventListener('click',async()=>{
+ if(!manageGroup)return;const name=$('renameInput').value.trim();if(!name){manageSay('Enter a group name.',true);return;}
+ const {error}=await db.rpc('dma26_rename_group',{target_conversation:manageGroup.id,new_group_name:name});
+ if(error){manageSay(error.message,true);return;}manageGroup.group_name=name;manageSay('Group name updated.');$('manageTitle').textContent=name;await loadGroups();
+});
+$('leaveGroup').addEventListener('click',async()=>{
+ if(!manageGroup||!confirm('Leave this group?'))return;
+ const {error}=await db.rpc('dma26_leave_group',{target_conversation:manageGroup.id});
+ if(error){manageSay(error.message,true);return;}
+ $('manageModal').classList.remove('open');manageGroup=null;await loadGroups();notice('You left the group.');
+});
+$('deleteGroup').addEventListener('click',async()=>{
+ if(!manageGroup||!confirm('Delete this group and its conversation for all members? This cannot be undone.'))return;
+ const {error}=await db.rpc('dma26_delete_group',{target_conversation:manageGroup.id});
+ if(error){manageSay(error.message,true);return;}
+ $('manageModal').classList.remove('open');manageGroup=null;await loadGroups();notice('Group deleted.');
+});
+
 init();
 </script>
 </body>
