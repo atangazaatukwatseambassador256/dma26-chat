@@ -112,10 +112,14 @@ $('createButton').addEventListener('click',async()=>{
  try{
   const {data:group,error}=await db.from('conversations').insert({is_group:true,group_name:name,created_by:me.id}).select('id').single();
   if(error)throw error;createdId=group.id;
-  const memberIds=[me.id,...selected.keys()];
-  const rows=memberIds.map(user_id=>({conversation_id:createdId,user_id}));
-  const {error:memberError}=await db.from('conversation_members').insert(rows);
-  if(memberError)throw memberError;
+  const {error:creatorMemberError}=await db.from('conversation_members').insert({conversation_id:createdId,user_id:me.id});
+  if(creatorMemberError)throw creatorMemberError;
+  const invitedIds=[...selected.keys()];
+  if(invitedIds.length){
+   const rows=invitedIds.map(user_id=>({conversation_id:createdId,user_id}));
+   const {error:memberError}=await db.from('conversation_members').insert(rows);
+   if(memberError)throw memberError;
+  }
   $('groupName').value='';selected.clear();renderSelected();$('memberSearch').value='';$('peopleResults').innerHTML='';
   notice('Group created. Opening your new group...');
   location.href='chat.html?conversation='+encodeURIComponent(createdId);
