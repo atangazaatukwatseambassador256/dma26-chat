@@ -157,3 +157,27 @@ drop policy if exists "Users can update own preferences" on public.user_preferen
 create policy "Users can update own preferences"
 on public.user_preferences for update to authenticated
 using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Private Realtime channels used for one-to-one WebRTC call signaling.
+drop policy if exists "DMA26 conversation members receive call signals" on realtime.messages;
+create policy "DMA26 conversation members receive call signals"
+on realtime.messages for select to authenticated
+using (
+  realtime.topic() ~ '^dma26-call:[0-9a-fA-F-]{36}$'
+  and exists (
+    select 1 from public.conversation_members cm
+    where cm.conversation_id = split_part(realtime.topic(), ':', 2)::uuid
+      and cm.user_id = auth.uid()
+  )
+);
+drop policy if exists "DMA26 conversation members send call signals" on realtime.messages;
+create policy "DMA26 conversation members send call signals"
+on realtime.messages for insert to authenticated
+with check (
+  realtime.topic() ~ '^dma26-call:[0-9a-fA-F-]{36}$'
+  and exists (
+    select 1 from public.conversation_members cm
+    where cm.conversation_id = split_part(realtime.topic(), ':', 2)::uuid
+      and cm.user_id = auth.uid()
+  )
+);
