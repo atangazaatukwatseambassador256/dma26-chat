@@ -168,8 +168,9 @@ async function searchGroupMembers(){
  if(q.length<2)return;
  const {data,error}=await db.from('profiles').select('id,nickname').ilike('nickname','%'+q+'%').neq('id',me.id).order('nickname').limit(12);
  if(error){manageSay('Member search failed: '+error.message,true);return;}
- const existing=await db.from('conversation_members').select('user_id').eq('conversation_id',manageGroup.id);
- const memberIds=new Set((existing.data||[]).map(x=>x.user_id));
+ const {data:existing,error:memberError}=await db.rpc('get_conversation_members',{target_conversation:manageGroup.id});
+ if(memberError){manageSay('Could not check current group members: '+memberError.message,true);return;}
+ const memberIds=new Set((existing||[]).map(x=>x.user_id));
  for(const person of data||[]){
   if(memberIds.has(person.id))continue;
   const row=document.createElement('div');row.className='member-row';const name=document.createElement('strong');name.textContent=person.nickname||'DMA 26 member';
