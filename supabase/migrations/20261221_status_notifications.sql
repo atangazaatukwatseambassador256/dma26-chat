@@ -451,6 +451,29 @@ grant execute on function public.dma26_block_user(uuid) to authenticated;
 grant execute on function public.dma26_unblock_user(uuid) to authenticated;
 grant execute on function public.dma26_conversation_has_block(uuid, uuid) to authenticated;
 
+create or replace function public.dma26_conversation_restricts_sender(
+  target_conversation uuid,
+  actor uuid
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select actor = auth.uid() and exists (
+    select 1
+    from public.conversation_members cm
+    join public.user_preferences up on up.user_id = cm.user_id
+    where cm.conversation_id = target_conversation
+      and cm.user_id <> actor
+      and lower(coalesce(up.preferences ->> 'whoCanMessage', 'everyone')) = 'nobody'
+  );
+$;
+
+revoke all on function public.dma26_conversation_restricts_sender(uuid, uuid) from public;
+grant execute on function public.dma26_conversation_restricts_sender(uuid, uuid) to authenticated;
+
 -- A restrictive INSERT policy adds a block check alongside the existing
 -- message-membership policy without weakening its current authorization.
 drop policy if exists "DMA26 prevent blocked direct messages" on public.messages;
@@ -464,6 +487,9 @@ with check (
       select 1 from public.conversations c
       where c.id = conversation_id and c.is_group = true
     )
-    or not public.dma26_conversation_has_block(conversation_id, auth.uid())
+    or (
+      not public.dma26_conversation_has_block(conversation_id, auth.uid())
+      and not public.dma26_conversation_restricts_sender(conversation_id, auth.uid())
+    )
   )
 );
