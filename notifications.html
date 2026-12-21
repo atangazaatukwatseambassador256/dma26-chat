@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notifications | DMA 26 Chat</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #172033;
+}
+
+header {
+    background: linear-gradient(120deg, #075e54, #087f8c);
+    color: white;
+    padding: 22px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+header h1 {
+    font-size: 24px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 850px;
+    margin: 35px auto;
+    padding: 0 18px;
+}
+
+.heading {
+    margin-bottom: 24px;
+}
+
+.heading h2 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.heading p {
+    color: #718096;
+    line-height: 1.5;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+button {
+    border: none;
+    border-radius: 9px;
+    padding: 11px 15px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.primary {
+    background: #087f8c;
+    color: white;
+}
+
+.secondary {
+    background: white;
+    color: #087f8c;
+    border: 1px solid #dbe4ed;
+}
+
+.filters {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.filter {
+    background: white;
+    color: #536176;
+    border: 1px solid #dce4ed;
+}
+
+.filter.active {
+    background: #087f8c;
+    color: white;
+}
+
+.notification-list {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 5px 22px #1720330c;
+}
+
+.notification {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #edf1f5;
+    cursor: pointer;
+}
+
+.notification:last-child {
+    border-bottom: none;
+}
+
+.notification:hover {
+    background: #f7fbfc;
+}
+
+.notification.unread {
+    background: #effbfa;
+}
+
+.avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #087f8c, #23b69b);
+    display: grid;
+    place-items: center;
+    color: white;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.content {
+    flex: 1;
+}
+
+.content p {
+    line-height: 1.5;
+    font-size: 14px;
+}
+
+.content strong {
+    color: #172033;
+}
+
+.time {
+    color: #8994a5;
+    font-size: 12px;
+    display: block;
+    margin-top: 6px;
+}
+
+.dot {
+    width: 9px;
+    height: 9px;
+    background: #087f8c;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.empty {
+    text-align: center;
+    color: #718096;
+    padding: 35px;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #8994a5;
+    font-size: 13px;
+}
+
+@media(max-width: 550px) {
+    header {
+        padding: 20px;
+    }
+
+    .heading h2 {
+        font-size: 24px;
+    }
+
+    .notification {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>DMA 26 CHAT</h1>
+    <a href="chat.html">← Back to Chats</a>
+</header>
+
+<main class="container">
+
+    <section class="heading">
+        <h2>Notifications 🔔</h2>
+        <p>Stay updated with messages, contact requests, groups and activity.</p>
+    </section>
+
+    <div class="actions">
+        <button class="primary" onclick="markAllRead()">Mark all as read</button>
+        <button class="secondary" onclick="clearNotifications()">Clear notifications</button>
+    </div>
+
+    <div class="filters">
+        <button class="filter active" onclick="filterNotifications('all', this)">All</button>
+        <button class="filter" onclick="filterNotifications('messages', this)">Messages</button>
+        <button class="filter" onclick="filterNotifications('groups', this)">Groups</button>
+        <button class="filter" onclick="filterNotifications('contacts', this)">Contacts</button>
+        <button class="filter" onclick="filterNotifications('status', this)">Status</button>
+    </div>
+
+    <section class="notification-list" id="notificationList">
+
+        <article class="notification unread" data-category="messages">
+            <div class="avatar">A</div>
+            <div class="content">
+                <p><strong>Alex Morgan</strong> sent you a new message.</p>
+                <span class="time">5 minutes ago · DEMO</span>
+            </div>
+            <span class="dot"></span>
+        </article>
+
+        <article class="notification unread" data-category="groups">
+            <div class="avatar">G</div>
+            <div class="content">
+                <p>You have a new invitation to join <strong>Friends Circle</strong>.</p>
+                <span class="time">20 minutes ago · DEMO</span>
+            </div>
+            <span class="dot"></span>
+        </article>
+
+        <article class="notification" data-category="contacts">
+            <div class="avatar">S</div>
+            <div class="content">
+                <p><strong>Sarah James</strong> sent you a contact request.</p>
+                <span class="time">1 hour ago · DEMO</span>
+            </div>
+        </article>
+
+        <article class="notification" data-category="status">
+            <div class="avatar">D</div>
+            <div class="content">
+                <p><strong>David King</strong> shared a new status update.</p>
+                <span class="time">2 hours ago · DEMO</span>
+            </div>
+        </article>
+
+        <article class="notification" data-category="messages">
+            <div class="avatar">E</div>
+            <div class="content">
+                <p><strong>Emma Rose</strong> mentioned you in a conversation.</p>
+                <span class="time">Yesterday · DEMO</span>
+            </div>
+        </article>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 DMA 26 Chat. Connect. Communicate. Grow.
+</footer>
+
+<script>
+function markAllRead() {
+    document.querySelectorAll(".notification").forEach(item => {
+        item.classList.remove("unread");
+        const dot = item.querySelector(".dot");
+        if (dot) dot.remove();
+    });
+}
+
+function clearNotifications() {
+    if (confirm("Are you sure you want to clear all notifications?")) {
+        document.getElementById("notificationList").innerHTML =
+            '<div class="empty">You have no notifications.</div>';
+    }
+}
+
+function filterNotifications(category, button) {
+    document.querySelectorAll(".filter").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    document.querySelectorAll(".notification").forEach(item => {
+        item.style.display =
+            category === "all" || item.dataset.category === category
+            ? "flex"
+            : "none";
+    });
+}
+
+document.querySelectorAll(".notification").forEach(item => {
+    item.addEventListener("click", () => {
+        item.classList.remove("unread");
+        const dot = item.querySelector(".dot");
+        if (dot) dot.remove();
+    });
+});
+</script>
+
+</body>
+</html>
