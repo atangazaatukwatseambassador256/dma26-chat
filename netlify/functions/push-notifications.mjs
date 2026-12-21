@@ -24,6 +24,7 @@ export default async function sendPendingPushNotifications() {
     const pendingQuery = new URLSearchParams({
       select: "id,user_id,conversation_id,body,category",
       push_sent_at: "is.null",
+      created_at: "gte." + new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
       order: "created_at.asc",
       limit: "100"
     });
