@@ -1,195 +1,204 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DMA 26 Chat | Contacts</title>
+<title>Find People | DMA 26 Chat</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#091321;color:white;min-height:100vh}
-header{padding:20px 7%;background:#13243a;border-bottom:1px solid #293d57;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:23px;font-weight:bold;color:#48d6b5}
-.logo span{color:white}
-header a{color:#48d6b5;text-decoration:none}
-.container{max-width:850px;margin:35px auto;padding:20px}
-.subtitle{color:#aabbd0;margin:12px 0 25px;line-height:1.6}
-.card{background:#13243a;border:1px solid #293d57;padding:22px;border-radius:15px;margin-bottom:20px}
-h2{font-size:18px;color:#48d6b5;margin-bottom:17px}
-label{display:block;margin-bottom:9px;font-size:14px}
-input{width:100%;padding:14px;border:1px solid #354d69;border-radius:9px;background:#091728;color:white;outline:none}
-input:focus{border-color:#48d6b5}
-.search{margin-bottom:15px}
-button{padding:12px 17px;border:0;border-radius:9px;background:#48d6b5;color:#071a20;font-weight:bold;cursor:pointer}
-.person{display:flex;align-items:center;gap:13px;padding:15px 0;border-bottom:1px solid #293d57}
-.person:last-child{border-bottom:0}
-.avatar{width:49px;height:49px;border-radius:50%;background:linear-gradient(135deg,#48d6b5,#3479c9);display:flex;align-items:center;justify-content:center;color:#071a20;font-weight:bold;flex-shrink:0}
-.info{flex:1;min-width:0}
-.info small{display:block;color:#9eafc4;margin-top:6px}
-.online{color:#48d6b5}
-.actions{display:flex;gap:8px}
-.actions button{padding:9px 12px}
-.remove{background:#293d57;color:white}
-#notice{color:#48d6b5;font-size:13px;margin-top:14px}
-.empty{color:#9eafc4;text-align:center;padding:20px}
-footer{text-align:center;padding:25px;color:#8292aa}
-@media(max-width:500px){.actions{flex-direction:column}.person{align-items:flex-start}}
+body{font-family:Arial,sans-serif;background:#071b22;color:white;min-height:100vh}
+header{padding:20px;background:#0d3039;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header h2{color:#38d6bd;font-size:21px}
+a{color:#38d6bd;text-decoration:none}
+main{max-width:650px;margin:35px auto;padding:20px}
+h1{margin-bottom:10px}
+.subtitle{color:#a9c2c8;margin-bottom:25px;line-height:1.5}
+.search{display:flex;gap:10px;margin-bottom:22px}
+input{flex:1;min-width:0;padding:15px;border-radius:10px;border:1px solid #31515a;background:#102d36;color:white;font-size:16px}
+button{border:0;border-radius:10px;padding:13px 18px;background:#16b99f;color:#06221f;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+#results{display:grid;gap:12px}
+.person{display:flex;align-items:center;gap:13px;background:#10313a;padding:15px;border-radius:13px}
+.avatar{width:52px;height:52px;border-radius:50%;background:#20515b;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:bold;overflow:hidden;flex-shrink:0}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.details{flex:1;min-width:0}
+.details strong{display:block;overflow-wrap:anywhere}
+.details small{color:#a9c2c8}
+.status{color:#38d6bd;font-size:13px;margin-top:5px}
+.message{text-align:center;color:#a9c2c8;padding:25px 10px;line-height:1.5}
+.person button{white-space:nowrap}
+@media(max-width:450px){.search{flex-direction:column}.person{flex-wrap:wrap}.person button{width:100%}}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">DMA 26 <span>CHAT</span></div>
-<a href="chat.html">← Back to Chats</a>
+<h2>DMA 26 Chat</h2>
+<a href="chat.html">Back to Chats</a>
 </header>
 
-<main class="container">
-<h1>Find your people</h1>
-<p class="subtitle">Discover users, search nicknames and manage your contacts.</p>
+<main>
+<h1>Find People</h1>
+<p class="subtitle">Search for people using their DMA 26 nickname. Add them directly and start chatting immediately.</p>
 
-<section class="card">
-<h2>Search by nickname</h2>
 <div class="search">
-<input id="nicknameSearch" placeholder="Enter a nickname..." oninput="searchUsers()">
+<input id="searchInput" type="text" placeholder="Enter a nickname..." autocomplete="off">
+<button id="searchButton">Search</button>
 </div>
-<div id="searchResults">
-<p class="empty">Search for a nickname to find people.</p>
-</div>
-</section>
 
-<section class="card">
-<h2>Find contacts by email</h2>
-<label for="emailSearch">Email address</label>
-<input id="emailSearch" type="email" placeholder="Enter registered email address">
-<br><br>
-<button onclick="searchEmail()">Find contact</button>
-<p id="notice"></p>
-</section>
-
-<section class="card">
-<h2>My Contacts</h2>
-<div id="contactList">
-<p class="empty">Your contacts will appear here after you add people.</p>
+<div id="results">
+<p class="message">Search for a nickname to find people on DMA 26 Chat.</p>
 </div>
-</section>
 </main>
 
-<footer>© 2026 DMA 26 Chat</footer>
-
 <script>
-const demoUsers=[
- {name:"Alex Morgan",nickname:"alex_morgan",email:"",initials:"AM",online:true},
- {name:"Sarah James",nickname:"sarah_james",email:"",initials:"SJ",online:false},
- {name:"David King",nickname:"david_king",email:"",initials:"DK",online:true},
- {name:"Emma Rose",nickname:"emma_rose",email:"",initials:"ER",online:false}
-];
+const SUPABASE_URL = 'https://yfjvqxnrohqxyghbytfn.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_zYrO-tjmnhybxD_N_E0svg_ZP5hgZuX';
 
-let contacts=[];
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
 
-function createPerson(user,showAdd=true){
- const row=document.createElement("div");
- row.className="person";
+const searchInput = document.getElementById('searchInput');
+const searchButton = document.getElementById('searchButton');
+const results = document.getElementById('results');
 
- const avatar=document.createElement("div");
- avatar.className="avatar";
- avatar.textContent=user.initials;
+let currentUser = null;
 
- const info=document.createElement("div");
- info.className="info";
+async function initialize() {
+  const { data, error } = await supabaseClient.auth.getUser();
 
- const name=document.createElement("strong");
- name.textContent=user.name;
+  if (error || !data.user) {
+    window.location.href = 'login.html';
+    return;
+  }
 
- const nickname=document.createElement("small");
- nickname.textContent="@"+user.nickname;
-
- const status=document.createElement("small");
- status.className=user.online?"online":"";
- status.textContent=user.online?"● Online":"Offline";
-
- info.append(name,nickname,status);
- row.append(avatar,info);
-
- const actions=document.createElement("div");
- actions.className="actions";
-
- if(showAdd){
-  const add=document.createElement("button");
-  add.textContent=contacts.some(c=>c.nickname===user.nickname)?"Added":"Add";
-  add.disabled=contacts.some(c=>c.nickname===user.nickname);
-  add.onclick=()=>addContact(user);
-  actions.append(add);
- }else{
-  const remove=document.createElement("button");
-  remove.textContent="Remove";
-  remove.className="remove";
-  remove.onclick=()=>removeContact(user.nickname);
-  actions.append(remove);
- }
-
- row.append(actions);
- return row;
+  currentUser = data.user;
 }
 
-function searchUsers(){
- const value=document.getElementById("nicknameSearch").value.toLowerCase().trim();
- const results=document.getElementById("searchResults");
- results.replaceChildren();
-
- if(!value){
-  const message=document.createElement("p");
-  message.className="empty";
-  message.textContent="Search for a nickname to find people.";
-  results.append(message);
-  return;
- }
-
- const matches=demoUsers.filter(user=>
- user.nickname.toLowerCase().includes(value)||
- user.name.toLowerCase().includes(value)
- );
-
- if(!matches.length){
-  const message=document.createElement("p");
-  message.className="empty";
-  message.textContent="No matching demo profiles found.";
-  results.append(message);
-  return;
- }
-
- matches.forEach(user=>results.append(createPerson(user)));
+function showMessage(message) {
+  results.innerHTML = '';
+  const p = document.createElement('p');
+  p.className = 'message';
+  p.textContent = message;
+  results.appendChild(p);
 }
 
-function searchEmail(){
- document.getElementById("notice").textContent=
- "Email lookup will work after secure account registration and private server-side contact search are connected.";
+async function searchPeople() {
+  const nickname = searchInput.value.trim();
+
+  if (!nickname) {
+    showMessage('Enter a nickname to search.');
+    return;
+  }
+
+  searchButton.disabled = true;
+  searchButton.textContent = 'Searching...';
+  showMessage('Looking for people...');
+
+  try {
+    const { data, error } = await supabaseClient
+      .from('profiles')
+      .select('id, nickname, avatar_url')
+      .ilike('nickname', '%' + nickname + '%')
+      .neq('id', currentUser.id)
+      .order('nickname')
+      .limit(30);
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      showMessage('No registered users found with that nickname.');
+      return;
+    }
+
+    results.innerHTML = '';
+
+    for (const person of data) {
+      const card = document.createElement('div');
+      card.className = 'person';
+
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+
+      const initial = (person.nickname || '?').charAt(0).toUpperCase();
+      avatar.textContent = initial;
+
+      if (person.avatar_url) {
+        const img = document.createElement('img');
+        img.src = person.avatar_url;
+        img.alt = 'Profile picture';
+        img.onerror = () => {
+          img.remove();
+          avatar.textContent = initial;
+        };
+        avatar.textContent = '';
+        avatar.appendChild(img);
+      }
+
+      const details = document.createElement('div');
+      details.className = 'details';
+
+      const name = document.createElement('strong');
+      name.textContent = person.nickname || 'DMA 26 User';
+
+      const description = document.createElement('small');
+      description.textContent = 'DMA 26 member';
+
+      details.appendChild(name);
+      details.appendChild(description);
+
+      const addButton = document.createElement('button');
+      addButton.textContent = 'Add Contact';
+
+      addButton.addEventListener('click', async () => {
+        addButton.disabled = true;
+        addButton.textContent = 'Adding...';
+
+        try {
+          const { data: conversationId, error: addError } =
+            await supabaseClient.rpc('add_contact_and_get_chat', {
+              target_user: person.id
+            });
+
+          if (addError) throw addError;
+          if (!conversationId) throw new Error('Could not open the chat.');
+
+          addButton.textContent = 'Added';
+
+          window.location.href =
+            'chat.html?conversation=' + encodeURIComponent(conversationId);
+
+        } catch (error) {
+          alert(error.message || 'Could not add this contact.');
+          addButton.disabled = false;
+          addButton.textContent = 'Add Contact';
+        }
+      });
+
+      card.appendChild(avatar);
+      card.appendChild(details);
+      card.appendChild(addButton);
+      results.appendChild(card);
+    }
+
+  } catch (error) {
+    showMessage('Search failed: ' + error.message);
+  } finally {
+    searchButton.disabled = false;
+    searchButton.textContent = 'Search';
+  }
 }
 
-function addContact(user){
- if(contacts.some(c=>c.nickname===user.nickname))return;
- contacts.push(user);
- renderContacts();
- searchUsers();
-}
+searchButton.addEventListener('click', searchPeople);
 
-function removeContact(nickname){
- contacts=contacts.filter(c=>c.nickname!==nickname);
- renderContacts();
- searchUsers();
-}
+searchInput.addEventListener('keydown', event => {
+  if (event.key === 'Enter') searchPeople();
+});
 
-function renderContacts(){
- const list=document.getElementById("contactList");
- list.replaceChildren();
-
- if(!contacts.length){
-  const message=document.createElement("p");
-  message.className="empty";
-  message.textContent="Your contacts will appear here after you add people.";
-  list.append(message);
-  return;
- }
-
- contacts.forEach(user=>list.append(createPerson(user,false)));
-}
+initialize();
 </script>
 </body>
 </html>
