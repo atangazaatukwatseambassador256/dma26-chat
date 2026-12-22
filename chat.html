@@ -37,6 +37,7 @@ button,input{font:inherit}button{cursor:pointer}
 .contact:hover,.contact.active{background:#f0f2f5}
 .contact-info{flex:1;min-width:0}.contact-info strong{display:block;margin-bottom:6px;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .contact-info small{color:#667781;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font-size:12px}
+.contact-extra{font-size:11px;color:#667781;display:flex;flex-direction:column;align-items:flex-end;gap:5px}.new-message-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:12px;background:#087e8b;color:#fff;font-size:10px;font-weight:700;white-space:nowrap}.new-message-badge .count{font-variant-numeric:tabular-nums}
 .contact-extra{font-size:11px;color:#667781;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
 .pin-mark,.star-mark{color:#128c7e;font-size:13px}
 .online-dot{width:11px;height:11px;background:#25d366;border:2px solid white;border-radius:50%;position:absolute;right:0;bottom:1px}
@@ -311,6 +312,8 @@ let livekitRoom=null;
 let onlineChannel=null;
 let onlineUsers=new Set();
 let conversations=[];
+let unreadMessageCounts=new Map();
+let messageNotificationChannel=null;
 let activeTab="chats";
 let busy=false;
 let conversationBlocked=false;
@@ -460,6 +463,8 @@ async function loadAccount(){
  setAvatar(document.getElementById("profileAvatar"),nickname,profile?.avatar_url);
 
  await loadConversations();
+ await loadUnreadMessageNotifications();
+ subscribeToMessageNotifications();
  const requestedId=new URLSearchParams(location.search).get("conversation");
  if(requestedId){
   const target=conversations.find(c=>c.id===requestedId);
@@ -558,8 +563,9 @@ function renderConversationList(){
   const title=document.createElement("strong");
   title.textContent=conversation.displayTitle;
   const subtitle=document.createElement("small");
-  subtitle.textContent=conversation.is_group?conversation.displaySubtitle:(online?"● Online":"Offline");
-  if(online)subtitle.style.color="#128c7e";
+  const unreadCount=unreadMessageCounts.get(conversation.id)||0;
+  subtitle.textContent=unreadCount?"New message":(conversation.is_group?conversation.displaySubtitle:(online?"● Online":"Offline"));
+  if(unreadCount||online)subtitle.style.color="#087e8b";
   info.append(title,subtitle);
   const extra=document.createElement("div");
   extra.className="contact-extra";
@@ -568,6 +574,11 @@ function renderConversationList(){
   }
   if(isStarred(conversation.id)){
    const star=document.createElement("span");star.className="star-mark";star.textContent="★";extra.appendChild(star);
+  }
+  if(unreadCount){
+   const badge=document.createElement("span");badge.className="new-message-badge";badge.textContent="New message";
+   const count=document.createElement("span");count.className="count";count.textContent=unreadCount>1?"· "+unreadCount:"";
+   badge.appendChild(count);extra.appendChild(badge);
   }
   contact.append(avatar,info,extra);
   contact.addEventListener("click",()=>openConversation(conversation));
@@ -581,6 +592,7 @@ async function openConversation(conversation){
  if(typingSubscription){await supabaseClient.removeChannel(typingSubscription);typingSubscription=null;}
  if((peerConnection||livekitRoom)&&activeCall)await hangupCall();
  currentConversation=conversation;
+ await markConversationNotificationsRead(conversation.id);
  conversationBlocked=false;
  if(!conversation.is_group){
   const {data:blockState,error:blockError}=await supabaseClient.rpc('dma26_conversation_has_block',{target_conversation:conversation.id,actor:currentUser.id});
@@ -613,6 +625,38 @@ async function openConversation(conversation){
  document.getElementById("voiceCallButton").disabled=conversationBlocked;
  document.getElementById("videoCallButton").disabled=conversationBlocked;
  messageInput.focus();
+}
+
+async function loadUnreadMessageNotifications(){
+ if(!currentUser)return;
+ const {data,error}=await supabaseClient.from("notifications").select("conversation_id")
+  .eq("user_id",currentUser.id).eq("category","messages").is("read_at",null);
+ if(error){console.warn("Unread message counts unavailable:",error.message);return;}
+ unreadMessageCounts=new Map();
+ for(const row of data||[]){if(row.conversation_id)unreadMessageCounts.set(row.conversation_id,(unreadMessageCounts.get(row.conversation_id)||0)+1);}
+ renderConversationList();
+}
+async function markConversationNotificationsRead(conversationId){
+ if(!currentUser||!conversationId)return;
+ const now=new Date().toISOString();
+ const {error}=await supabaseClient.from("notifications").update({read_at:now})
+  .eq("user_id",currentUser.id).eq("conversation_id",conversationId).eq("category","messages").is("read_at",null);
+ if(error){console.warn("Could not clear chat notification:",error.message);return;}
+ unreadMessageCounts.delete(conversationId);
+ renderConversationList();
+}
+function subscribeToMessageNotifications(){
+ if(messageNotificationChannel||!currentUser)return;
+ messageNotificationChannel=supabaseClient.channel("dma26-message-notifications-"+currentUser.id)
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+currentUser.id},async payload=>{
+   const item=payload.new;
+   if(item?.category!=="messages"||!item.conversation_id)return;
+   if(currentConversation?.id===item.conversation_id&&document.visibilityState==="visible"){
+    await markConversationNotificationsRead(item.conversation_id);return;
+   }
+   unreadMessageCounts.set(item.conversation_id,(unreadMessageCounts.get(item.conversation_id)||0)+1);
+   renderConversationList();
+  }).subscribe();
 }
 
 function formatTime(value){
