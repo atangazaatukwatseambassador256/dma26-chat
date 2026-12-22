@@ -1070,7 +1070,7 @@ document.getElementById("declineCallButton").addEventListener("click",async()=>{
 document.getElementById("hangupCallButton").addEventListener("click",hangupCall);
 
 /* VOICE NOTES: RECORD, REVIEW, CANCEL, STOP AND SEND */
-let mediaRecorder=null,recordedChunks=[],recordedBlob=null,recordingStream=null,recordingStartedAt=0,recordingTimerId=null,previewObjectUrl=null,discardCurrentRecording=false;
+let mediaRecorder=null,recordedChunks=[],recordedBlob=null,recordedConversationId=null,recordedSenderId=null,recordingStream=null,recordingStartedAt=0,recordingTimerId=null,previewObjectUrl=null,discardCurrentRecording=false;
 const voiceNoteButton=document.getElementById("voiceNoteButton");
 const voiceRecordingPanel=document.getElementById("voiceRecordingPanel");
 const voicePreviewPanel=document.getElementById("voicePreviewPanel");
@@ -1083,7 +1083,7 @@ function formatRecordingTime(ms){
 function clearVoicePreview(){
  if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=null;}
  voicePreviewAudio.pause();voicePreviewAudio.removeAttribute("src");voicePreviewAudio.load();
- recordedBlob=null;recordedChunks=[];voicePreviewPanel.hidden=true;
+ recordedBlob=null;recordedChunks=[];recordedConversationId=null;recordedSenderId=null;voicePreviewPanel.hidden=true;voiceNoteButton.disabled=false;
 }
 function resetVoiceRecorder(){
  if(recordingTimerId){clearInterval(recordingTimerId);recordingTimerId=null;}
@@ -1096,7 +1096,7 @@ voiceNoteButton.addEventListener("click",async()=>{
  if(mediaRecorder){showNotice("Finish or cancel your current voice note first.");return;}
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){showNotice("Voice recording is not supported in this browser.",true);return;}
  try{
-  recordingStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  recordedConversationId=currentConversation.id;recordedSenderId=currentUser.id;\n  recordingStream=await navigator.mediaDevices.getUserMedia({audio:true});
   const mimeCandidates=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"];
   const supportedMime=mimeCandidates.find(type=>MediaRecorder.isTypeSupported(type));
   mediaRecorder=supportedMime?new MediaRecorder(recordingStream,{mimeType:supportedMime}):new MediaRecorder(recordingStream);
@@ -1109,7 +1109,7 @@ voiceNoteButton.addEventListener("click",async()=>{
    if(discardCurrentRecording){mediaRecorder=null;recordedChunks=[];recordedBlob=null;showNotice("Voice recording cancelled.");return;}
    recordedBlob=new Blob(recordedChunks,{type:mediaRecorder?.mimeType||"audio/webm"});mediaRecorder=null;recordedChunks=[];
    if(!recordedBlob.size){recordedBlob=null;showNotice("No voice note was recorded.",true);return;}
-   previewObjectUrl=URL.createObjectURL(recordedBlob);voicePreviewAudio.src=previewObjectUrl;voicePreviewPanel.hidden=false;
+   previewObjectUrl=URL.createObjectURL(recordedBlob);voicePreviewAudio.src=previewObjectUrl;voicePreviewPanel.hidden=false;voiceNoteButton.disabled=true;
    showNotice("Listen to your voice note. Send it or cancel it.");
   };
   mediaRecorder.start();recordingStartedAt=Date.now();recordingTimer.textContent="00:00";voiceRecordingPanel.hidden=false;voicePreviewPanel.hidden=true;voiceNoteButton.disabled=true;
