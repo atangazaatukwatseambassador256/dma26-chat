@@ -94,6 +94,65 @@ button,input{font:inherit}button{cursor:pointer}
  .sidebar.collapsed .brand-name,.sidebar.collapsed .profile-info,.sidebar.collapsed .find-people,.sidebar.collapsed .navigation,.sidebar.collapsed .search,.sidebar.collapsed .section,.sidebar.collapsed .contact-info,.sidebar.collapsed .contact-extra{display:none}
  .sidebar.collapsed .profile,.sidebar.collapsed .contact{justify-content:center;padding:12px 5px}
 }
+
+/* DMA 26 TROPICAL BEACH THEME */
+:root{--green:#087e8b;--green2:#12a6b5;--light:#d7f4f0;--bg:#e9f7f8;--muted:#58727a}
+body{background:#dff1f3;color:#15343b}
+.app{background:#f8fcfc;box-shadow:0 18px 60px #063b4520}
+.sidebar{background:#fbffff;border-right-color:#d6e9eb}
+.brand{background:linear-gradient(115deg,#075b70,#0b9aaa);color:#fff}
+.brand span{color:#b8f3ed}
+.profile{background:#eef8f8;border-bottom-color:#d8ebec}
+.avatar{background:#d7f4f0;color:#087e8b}
+.navigation{border-bottom-color:#e0eeee}
+.nav-button{color:#5f7b82}
+.nav-button.active{background:#dff5f2;color:#087e8b}
+.find-people{background:#e2f7f5;color:#087e8b}
+.quick-links a{background:#edf8f8;color:#087e8b}
+.search input{background:#edf5f6;color:#173b43}
+.section{color:#648087;border-bottom-color:#e7f0f1}
+.contact{border-bottom-color:#edf3f3}
+.contact:hover,.contact.active{background:#e9f7f6}
+.pin-mark,.star-mark{color:#0b9aaa}
+.chat{background:#eaf6f7}
+.chat-header{background:#f4fbfb;border-bottom-color:#d9e9ea}
+.header-actions button,.back{color:#087e8b}
+#notice{background:#f7fcfc;color:#087e8b}
+.messages{background-color:#d7eff1;background-image:linear-gradient(135deg,rgba(4,54,67,.16),rgba(3,75,86,.08)),url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1800&q=85');background-size:cover;background-position:center;background-attachment:local}
+.message{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 4px 18px #063b4520;border:1px solid #ffffff70}
+.received{background:rgba(255,255,255,.91);color:#16363d}
+.sent{background:rgba(185,245,235,.91);color:#103e42}
+.message-time{color:#54757b}
+.read-tick.read{color:#078b9c}
+.file-link{color:#087e8b;background:#ffffffd9}
+.empty{color:#f4ffff;text-shadow:0 2px 8px #063b45a8}
+.empty h2{color:#fff}
+.composer{background:#f2fafa;border-top:1px solid #d8ebec}
+.composer input{background:#fff;color:#173b43;box-shadow:0 2px 12px #0a59600c}
+.composer-action{color:#087e8b}
+.send{background:linear-gradient(135deg,#087e8b,#13a9b7);box-shadow:0 5px 14px #087e8b35}
+.dropdown{background:#fbffff;border:1px solid #dcebed}
+.dropdown button{background:transparent;color:#24464d}
+.dropdown button:hover{background:#eaf7f7}
+.modal{background:#fbffff;color:#183b42;box-shadow:0 20px 70px #062e3830}
+.modal h2{color:#087e8b}
+.modal p{color:#5d777d}
+.setting-row{border-bottom-color:#e4eff0;color:#21464e}
+.setting-row small{color:#69858b}
+.modal-action{background:linear-gradient(135deg,#087e8b,#13a9b7)}
+.appearance-panel{margin:14px 0 8px;padding:16px;border-radius:15px;background:linear-gradient(145deg,#e9f9f8,#f7fcfc);border:1px solid #d5eeee}
+.appearance-heading{font-weight:700;color:#087e8b;font-size:15px;margin-bottom:7px}
+.appearance-panel p{font-size:12px;line-height:1.55;margin-bottom:13px}
+.appearance-label{display:block;font-size:12px;font-weight:700;color:#42656c;margin:11px 0 6px}
+.appearance-select{width:100%;padding:11px 12px;border:1px solid #cce4e6;border-radius:9px;background:#fff;color:#24464d;outline-color:#0b9aaa}
+.appearance-preview{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding:13px;border-radius:12px;background:linear-gradient(135deg,#c3e6e9,#e6f6f4)}
+.preview-received,.preview-sent{padding:9px 12px;border-radius:12px;font-size:12px;max-width:82%;box-shadow:0 2px 8px #164c5415}
+.preview-received{background:#ffffffed;color:#25474e;align-self:flex-start}
+.preview-sent{background:#b9f5ebed;color:#16474b;align-self:flex-end}
+body.bubbles-solid .received{background:#fff;backdrop-filter:none}
+body.bubbles-solid .sent{background:#c8f1eb;backdrop-filter:none}
+@media(max-width:700px){.messages{background-attachment:scroll}.appearance-panel{padding:13px}}
+
 </style>
 </head>
 <body>
@@ -159,8 +218,26 @@ button,input{font:inherit}button{cursor:pointer}
 <div class="modal-bg" id="settingsModal"><div class="modal">
  <button class="close" data-close="settingsModal">×</button><h2>⚙ Settings</h2>
  <div class="setting-row">Account<small>Manage your DMA 26 Chat account.</small></div>
- <div class="setting-row">Appearance<small>WhatsApp-inspired green and white theme.</small></div>
- <div class="setting-row">Chat wallpaper<small>Decorative conversation background.</small></div>
+ <div class="appearance-panel">
+  <div class="appearance-heading">🌴 Tropical Beach appearance</div>
+  <p>Choose the conversation background and message style. Your choices are saved on this device.</p>
+  <label class="appearance-label" for="wallpaperChoice">Chat wallpaper</label>
+  <select id="wallpaperChoice" class="appearance-select">
+   <option value="beach">Tropical beach (selected)</option>
+   <option value="forest">Green forest</option>
+   <option value="sunset">Golden sunset</option>
+   <option value="mountains">Mountain lake</option>
+  </select>
+  <label class="appearance-label" for="bubbleStyleChoice">Message bubbles</label>
+  <select id="bubbleStyleChoice" class="appearance-select">
+   <option value="glass">Soft glass bubbles</option>
+   <option value="solid">Solid colour bubbles</option>
+  </select>
+  <div class="appearance-preview">
+   <span class="preview-received">Hello! 👋</span>
+   <span class="preview-sent">Hi, how are you? ✓✓</span>
+  </div>
+ </div>
  <a class="setting-row" href="notifications.html">Notifications<small>View your account activity and new message alerts.</small></a>
  <a class="setting-row" href="privacy.html">Privacy & Security<small>Manage online status, last seen and read receipts.</small></a>
  <a class="setting-row" href="groups.html">Groups<small>Create and manage group conversations.</small></a>
@@ -301,6 +378,36 @@ document.addEventListener("visibilitychange",()=>{
 });
 window.addEventListener("pagehide",()=>{updateLastSeen();});
 
+
+function appearanceStorageKey(){return "dma26_appearance_"+(currentUser?.id||"guest");}
+function readAppearance(){
+ try{return JSON.parse(localStorage.getItem(appearanceStorageKey())||"{}");}catch{return {};}
+}
+function applyAppearance(){
+ const appearance=readAppearance();
+ const wallpaper=appearance.wallpaper||"beach";
+ const bubbles=appearance.bubbles||"glass";
+ const wallpapers={
+  beach:"linear-gradient(135deg,rgba(4,54,67,.16),rgba(3,75,86,.08)),url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1800&q=85')",
+  forest:"linear-gradient(135deg,rgba(3,35,25,.22),rgba(3,65,45,.12)),url('https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1800&q=85')",
+  sunset:"linear-gradient(135deg,rgba(55,35,25,.18),rgba(65,45,35,.08)),url('https://images.unsplash.com/photo-1472120435266-53107fd0c44a?auto=format&fit=crop&w=1800&q=85')",
+  mountains:"linear-gradient(135deg,rgba(12,40,55,.18),rgba(10,60,75,.08)),url('https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1800&q=85')"
+ };
+ messagesElement.style.backgroundImage=wallpapers[wallpaper]||wallpapers.beach;
+ messagesElement.style.backgroundSize="cover";
+ messagesElement.style.backgroundPosition="center";
+ document.body.classList.toggle("bubbles-solid",bubbles==="solid");
+ const wallpaperSelect=document.getElementById("wallpaperChoice");
+ const bubbleSelect=document.getElementById("bubbleStyleChoice");
+ if(wallpaperSelect)wallpaperSelect.value=wallpaper;
+ if(bubbleSelect)bubbleSelect.value=bubbles;
+}
+function saveAppearance(){
+ const appearance={wallpaper:document.getElementById("wallpaperChoice")?.value||"beach",bubbles:document.getElementById("bubbleStyleChoice")?.value||"glass"};
+ localStorage.setItem(appearanceStorageKey(),JSON.stringify(appearance));
+ applyAppearance();
+}
+
 /* ACCOUNT */
 async function loadAccount(){
  const {data,error}=await supabaseClient.auth.getUser();
@@ -308,6 +415,7 @@ async function loadAccount(){
  currentUser=data.user;
  const {data:preferenceRow}=await supabaseClient.from("user_preferences").select("preferences").eq("user_id",currentUser.id).maybeSingle();
  userPreferences=preferenceRow?.preferences||{};
+ applyAppearance();
  startOnlinePresence();
 
  const {data:profile,error:profileError}=await supabaseClient
@@ -1075,6 +1183,8 @@ document.getElementById("openSettings").addEventListener("click",()=>{
  document.getElementById("profileMenu").classList.remove("open");
  document.getElementById("settingsModal").classList.add("open");
 });
+document.getElementById("wallpaperChoice").addEventListener("change",saveAppearance);
+document.getElementById("bubbleStyleChoice").addEventListener("change",saveAppearance);
 document.getElementById("openProfile").addEventListener("click",()=>{
  document.getElementById("profileMenu").classList.remove("open");
  document.getElementById("profileModal").classList.add("open");
