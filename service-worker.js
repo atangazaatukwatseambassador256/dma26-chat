@@ -5,7 +5,7 @@ self.addEventListener("push", event => {
   const options = {
     body: payload.body || "You have a new notification.",
     data: { url: payload.url || "/notifications.html" },
-    tag: "dma26-chat-notification",
+    tag: payload.tag || (payload.url || "/notifications.html"),
     renotify: true
   };
   event.waitUntil(self.registration.showNotification(title, options));
