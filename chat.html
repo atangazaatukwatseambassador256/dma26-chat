@@ -1096,7 +1096,8 @@ voiceNoteButton.addEventListener("click",async()=>{
  if(mediaRecorder){showNotice("Finish or cancel your current voice note first.");return;}
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){showNotice("Voice recording is not supported in this browser.",true);return;}
  try{
-  recordedConversationId=currentConversation.id;recordedSenderId=currentUser.id;\n  recordingStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  recordedConversationId=currentConversation.id;recordedSenderId=currentUser.id;
+  recordingStream=await navigator.mediaDevices.getUserMedia({audio:true});
   const mimeCandidates=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"];
   const supportedMime=mimeCandidates.find(type=>MediaRecorder.isTypeSupported(type));
   mediaRecorder=supportedMime?new MediaRecorder(recordingStream,{mimeType:supportedMime}):new MediaRecorder(recordingStream);
