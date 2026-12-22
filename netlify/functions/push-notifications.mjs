@@ -22,8 +22,9 @@ export default async function sendPendingPushNotifications() {
   const headers = { apikey: serviceKey, Authorization: "Bearer " + serviceKey };
   try {
     const pendingQuery = new URLSearchParams({
-      select: "id,user_id,conversation_id,body,category",
+      select: "id,user_id,conversation_id,title,body,category",
       push_sent_at: "is.null",
+      read_at: "is.null",
       created_at: "gte." + new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
       order: "created_at.asc",
       limit: "100"
@@ -45,7 +46,7 @@ export default async function sendPendingPushNotifications() {
         try {
           await webpush.sendNotification(row.subscription, JSON.stringify({
             title: "DMA 26 Chat",
-            body: item.category === "calls" ? "A group call is waiting for you." : "You have a new message.",
+            body: item.category === "calls" ? "A group call is waiting for you." : "You have a new message" + (item.title ? " from " + item.title : "") + " in DMA 26 Chat.",
             url: item.conversation_id
               ? "/chat.html?conversation=" + encodeURIComponent(item.conversation_id) + (item.body?.includes("video group call") ? "&joinCall=video" : item.body?.includes("group call") ? "&joinCall=audio" : "")
               : "/notifications.html"
