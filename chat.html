@@ -1129,8 +1129,8 @@ document.getElementById("discardVoiceNoteButton").addEventListener("click",()=>{
  clearVoicePreview();showNotice("Voice note cancelled.");
 });
 document.getElementById("sendVoiceNoteButton").addEventListener("click",async()=>{
- if(!recordedBlob||!currentConversation||!currentUser)return;
- const sendButton=document.getElementById("sendVoiceNoteButton"),conversationId=currentConversation.id,senderId=currentUser.id,blob=recordedBlob;
+ if(!recordedBlob||!recordedConversationId||!recordedSenderId)return;
+ const sendButton=document.getElementById("sendVoiceNoteButton"),conversationId=recordedConversationId,senderId=recordedSenderId,blob=recordedBlob;
  const extension=blob.type.includes("mp4")?"m4a":blob.type.includes("ogg")?"ogg":"webm";
  const path=conversationId+"/"+senderId+"/"+Date.now()+"-voice-note."+extension;
  sendButton.disabled=true;document.getElementById("discardVoiceNoteButton").disabled=true;uploadProgress.textContent="Sending voice note...";
