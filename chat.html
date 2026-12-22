@@ -134,6 +134,9 @@ body{background:#dff1f3;color:#15343b}
 .chat-header{background:#f4fbfb;border-bottom-color:#d9e9ea}
 .header-actions button,.back{color:#087e8b}
 #notice{background:#f7fcfc;color:#087e8b}
+#notice.welcome-notice{margin:10px 14px;padding:13px 18px;border-radius:14px;background:linear-gradient(120deg,rgba(4,65,76,.94),rgba(7,126,139,.9));color:#eaffff!important;border:1px solid rgba(255,255,255,.48);box-shadow:0 9px 26px rgba(2,46,59,.22);font-size:14px;font-weight:700;letter-spacing:.1px;text-align:center;animation:welcomeNoticeIn .35s ease-out}
+@keyframes welcomeNoticeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#notice.welcome-notice{animation:none}}
 .messages{background-color:#d7eff1;background-image:linear-gradient(135deg,rgba(4,54,67,.16),rgba(3,75,86,.08)),url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1800&q=85');background-size:cover;background-position:center;background-attachment:local}
 .message{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 4px 18px #063b4520;border:1px solid #ffffff70}
 .received{background:rgba(255,255,255,.91);color:#16363d}
@@ -326,9 +329,10 @@ const notice=document.getElementById("notice");
 const fileInput=document.getElementById("fileInput");
 const uploadProgress=document.getElementById("uploadProgress");
 
-function showNotice(text,isError=false){
+function showNotice(text,isError=false,isWelcome=false){
  notice.textContent=text;
  notice.style.color=isError?"#c62828":"#075e54";
+ notice.classList.toggle("welcome-notice",isWelcome);
 }
 function initials(name){
  return (name||"DM").split(/\s+/).filter(Boolean).slice(0,2).map(p=>p[0].toUpperCase()).join("");
@@ -474,7 +478,7 @@ async function loadAccount(){
    if(target.is_group&&["audio","video"].includes(joinMode))await startGroupCall(joinMode,false);
   }
  }
- showNotice("Atangaza Atukwatse Ambassador welcomes you to DMA 26 Chat.");
+ showNotice("Atangaza Atukwatse Ambassador welcomes you to the DMA 26 Chat.",false,true);
 }
 
 async function getMembers(conversationId){

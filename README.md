@@ -21,11 +21,13 @@ DMA 26 Chat is a browser-based messaging platform built with Supabase.
 
 ## Supabase setup
 
-See [SUPABASE_SETUP.md](SUPABASE_SETUP.md). The latest SQL migration is:
+See [SUPABASE_SETUP.md](SUPABASE_SETUP.md) for the complete database and service configuration. The release migrations are:
 
-`supabase/migrations/20261221_status_notifications.sql`
+- `supabase/migrations/20261221_status_notifications.sql`
+- `supabase/migrations/20261222_profile_picture_storage_policies.sql`
+- `supabase/migrations/20261222_harden_trigger_function_permissions.sql`
 
-Run the complete migration in the Supabase SQL Editor. It is repeatable and includes the additional group-administration and blocking functions.
+Apply them in order to a new project. The connected DMA 26 Chat project already has the profile-storage and trigger-permission follow-up changes applied and verified.
 
 ## Known limitations
 
