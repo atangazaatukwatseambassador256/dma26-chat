@@ -123,6 +123,24 @@
       font-size: 12px;
       line-height: 1.6;
     }
+  
+/* DMA 26 tropical beach glass theme — shared with the homepage and chat */
+body{position:relative;isolation:isolate;background:#d9eef0;color:#f8ffff}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(120deg,rgba(3,43,55,.78),rgba(3,96,111,.42)),url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2000&q=90') center/cover no-repeat}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(2,30,43,.18),rgba(2,40,48,.4));pointer-events:none}
+.container,.login-box{background:rgba(4,52,65,.72);border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 22px 65px rgba(2,30,43,.38)}
+.logo{color:#8ce9df}
+.subtitle,.switch,.signup{color:#e3f5f5}
+label{color:#f1ffff}
+input{background:rgba(3,34,45,.58);border:1px solid rgba(220,250,250,.28);color:#fff}
+input::placeholder{color:#c2d9dc}
+input:focus{border-color:#8ce9df;box-shadow:0 0 0 3px rgba(140,233,223,.2)}
+.hint,.privacy,.notice{color:#e0f1f2}
+.privacy,.notice{background:rgba(3,34,45,.48);border:1px solid rgba(255,255,255,.12)}
+.submit{background:linear-gradient(135deg,#8ce9df,#25b8bf);color:#07363e;box-shadow:0 10px 28px rgba(2,46,59,.3)}
+.submit:hover{background:linear-gradient(135deg,#a7f2e9,#43c9ce)}
+.switch a,.signup a,.forgot,.show-password{color:#a4f1e8}
+
   </style>
 </head>
 <body>
