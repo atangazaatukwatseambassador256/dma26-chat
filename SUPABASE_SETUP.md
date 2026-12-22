@@ -14,6 +14,22 @@ The migration creates the status and status-view tables, notification and user-p
 
 Do not run the migration in separate fragments. If Supabase reports an error, stop and share the exact error before retrying.
 
+### Profile-picture storage and database function hardening
+
+The following follow-up migrations are also part of the release:
+
+- `supabase/migrations/20261222_profile_picture_storage_policies.sql` creates or configures the private `profile-pictures` bucket and owner-folder upload/update/delete policies.
+- `supabase/migrations/20261222_harden_trigger_function_permissions.sql` removes client EXECUTE permissions from trigger-only functions, fixes the message-notification trigger search path, and removes redundant older profile-picture write policies.
+
+These two follow-up changes have already been applied to the connected DMA 26 Chat Supabase project and were checked against the live bucket and policy catalog. The profile-photo bucket is private, limits uploads to 5 MB, and accepts JPG, PNG, WEBP and GIF. Each account can write only within its own user-ID folder. Profile-photo viewing is controlled by the saved Everyone / My contacts / Nobody preference and signed URLs.
+
+### Remaining Supabase Auth warning
+
+The security scan still reports that leaked-password protection is disabled. Supabase documents this HaveIBeenPwned password check as a Pro-plan-and-above feature. Do not claim it is enabled on a Free project; enable it in Authentication settings if the project plan supports it. See [Supabase password security](https://supabase.com/docs/guides/auth/password-security).
+
+The scan also flags authenticated access to several SECURITY DEFINER RPCs. These are application RPCs used for contacts, conversations, groups, blocking, calls, profile-photo visibility and moderation. Their EXECUTE privilege is limited to authenticated users (not anon), and the functions contain user, conversation-membership, group-admin or trusted admin-claim checks. Trigger-only SECURITY DEFINER functions have had direct client EXECUTE revoked. These warnings are not the same as anonymous access, but should be re-reviewed if any RPC body or role grants change.
+
+
 ## Additional service integrations
 
 The following server-side environment variables are used by the optional real-time services. Add them in Netlify Site configuration → Environment variables. Never put private keys in HTML, GitHub, or browser storage.
