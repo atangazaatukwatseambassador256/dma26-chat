@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dma26-chat.netlify.app/sitemap.xml
