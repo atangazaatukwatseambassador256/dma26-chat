@@ -4,173 +4,164 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-site-verification" content="VpWEhSlYfs7Af5ujVubA3myj5jt2d8pFXQh9UOw365Q">
-  <meta name="theme-color" content="#10182b">
-  <title>DMA 26 Chat</title>
-
+  <meta name="theme-color" content="#081225">
+  <meta name="description" content="DMA 26 Chat makes it easy to message, connect, and communicate with people through chats, groups, and calls.">
+  <title>DMA 26 Chat — Connect. Share. Communicate.</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: Arial, sans-serif;
-      background: #0b1220;
-      color: white;
-      min-height: 100vh;
-    }
-
-    header {
-      padding: 20px 7%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #111c30;
-      border-bottom: 1px solid #263650;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .logo { font-size: 25px; font-weight: bold; color: #48d6b5; }
-    .logo span { color: white; }
-
-    .hero {
-      max-width: 1000px;
-      margin: 85px auto;
-      padding: 25px;
-      text-align: center;
-    }
-
-    .hero h1 { font-size: clamp(38px, 7vw, 68px); margin-bottom: 20px; }
-    .hero h1 span { color: #48d6b5; }
-
-    .hero p {
-      max-width: 650px;
-      margin: auto;
-      color: #b7c4d8;
-      font-size: 18px;
-      line-height: 1.7;
-    }
-
-    .actions {
-      margin-top: 32px;
-      display: flex;
-      justify-content: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    button {
-      border: 0;
-      border-radius: 10px;
-      padding: 14px 25px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .primary { background: #48d6b5; color: #071a20; }
-    .secondary { background: #1c2b43; color: white; }
-
-    .features {
-      max-width: 1000px;
-      margin: 0 auto 70px;
-      padding: 20px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 18px;
-    }
-
-    .feature {
-      background: #142139;
-      border: 1px solid #293c59;
-      padding: 25px;
-      border-radius: 15px;
-    }
-
-    .feature h3 { color: #48d6b5; margin-bottom: 12px; }
-    .feature p { color: #b7c4d8; line-height: 1.6; }
-
-    footer {
-      text-align: center;
-      padding: 25px;
-      color: #8292aa;
-      border-top: 1px solid #263650;
-    }
-  
-/* DMA 26 TROPICAL BEACH LANDING THEME */
-body{background:#d9eef0;color:#f8ffff;position:relative;isolation:isolate}
-body::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(120deg,rgba(3,43,55,.78),rgba(3,96,111,.42)),url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2000&q=90') center/cover no-repeat}
-body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(2,30,43,.18),rgba(2,40,48,.4))}
-header{background:rgba(4,52,65,.66);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.18)}
-.logo{color:#8ce9df}.logo span{color:#fff}
-.hero{margin:75px auto 65px}
-.hero h1{color:#fff;text-shadow:0 4px 25px #032d3c88}
-.hero h1 span{color:#8ce9df}
-.hero p{color:#e3f5f5;text-shadow:0 2px 12px #032d3c77}
-button{transition:transform .18s ease,filter .18s ease}
-button:hover{transform:translateY(-2px);filter:brightness(1.06)}
-.primary{background:linear-gradient(135deg,#8ce9df,#25b8bf);color:#07363e;box-shadow:0 10px 28px #052e3b55}
-.secondary{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(12px)}
-.features{max-width:1050px}
-.feature{background:rgba(7,54,66,.58);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.22);box-shadow:0 12px 35px #032d3c44}
-.feature h3{color:#8ce9df}
-.feature p{color:#e0f1f2}
-footer{color:#d4e9ea;border-top:1px solid rgba(255,255,255,.2);background:rgba(4,42,53,.28)}
-@media(max-width:600px){.hero{margin:48px auto 38px}.hero p{font-size:16px}}
-
-</style>
+    :root{--navy:#081225;--panel:#101f38;--blue:#3e8cff;--cyan:#51d9e8;--gold:#f4c76b;--muted:#a9b9d2;--line:rgba(157,184,225,.17)}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 78% 18%,rgba(35,103,190,.2),transparent 34%),radial-gradient(ellipse at 12% 55%,rgba(25,194,208,.09),transparent 35%),var(--navy);color:#f7faff;min-height:100vh;overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    .topbar{max-width:1200px;margin:auto;padding:22px 28px;display:flex;align-items:center;justify-content:space-between;gap:22px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.07em;font-size:19px}
+    .brand-mark{width:39px;height:39px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(140deg,var(--blue),var(--cyan));color:#071327;font-weight:1000;box-shadow:0 8px 28px #2789ff44}
+    .brand span:last-child{color:var(--cyan)}
+    .tagline{color:#aebdd4;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+    .top-cta,.main-cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;padding:14px 21px;font-size:13px;font-weight:900;letter-spacing:.07em;transition:.2s ease}
+    .top-cta{background:linear-gradient(110deg,var(--blue),var(--cyan));color:#061426;box-shadow:0 10px 30px #258cff38}
+    .top-cta:hover,.main-cta:hover{transform:translateY(-3px);filter:brightness(1.08)}
+    .hero{max-width:1200px;margin:0 auto;padding:74px 28px 76px;display:grid;grid-template-columns:1.02fr .98fr;align-items:center;gap:54px}
+    .eyebrow{display:inline-flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid #55c9e54a;border-radius:99px;background:#102b43;color:#8ce8f0;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:25px}
+    .pulse{width:7px;height:7px;background:#62e6b5;border-radius:50%;box-shadow:0 0 0 5px #62e6b522}
+    h1{font-size:clamp(43px,6vw,76px);line-height:1.04;letter-spacing:-.055em;margin-bottom:24px;max-width:650px}
+    h1 span{background:linear-gradient(100deg,#61aaff 5%,#58e0e5 58%,#f4c76b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .intro{font-size:17px;line-height:1.8;color:#b7c6dc;max-width:570px}
+    .hero-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:33px}
+    .main-cta{background:linear-gradient(110deg,var(--blue),var(--cyan));color:#061426;padding:17px 27px;box-shadow:0 12px 32px #258cff38}
+    .text-link{font-size:14px;color:#d4e0f1;font-weight:700;padding:12px 4px}
+    .text-link:hover{color:var(--cyan)}
+    .trustline{display:flex;align-items:center;gap:12px;margin-top:30px;color:#91a4c0;font-size:12px}
+    .avatar-stack{display:flex;padding-left:5px}
+    .avatar{width:27px;height:27px;border:2px solid var(--navy);border-radius:50%;margin-left:-6px;display:grid;place-items:center;font-size:10px;font-weight:900;color:#071426}
+    .a1{background:#f4c76b}.a2{background:#75d9ce}.a3{background:#91b9ff}.a4{background:#e7a7c9}
+    .visual{position:relative;min-height:455px;display:grid;place-items:center}
+    .orb{position:absolute;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,#267bd933 0%,#1b5a9a14 48%,transparent 72%);filter:blur(8px)}
+    .app-window{position:relative;width:min(100%,510px);border:1px solid #6b91c54a;border-radius:24px;background:linear-gradient(145deg,#152944f2,#0d1a30f5);padding:19px;box-shadow:0 32px 90px #0008,0 0 55px #318dff19;transform:rotate(-2deg)}
+    .window-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:17px}
+    .window-title{font-weight:800;font-size:13px;letter-spacing:.04em}
+    .window-dots{display:flex;gap:5px}.window-dots i{width:7px;height:7px;border-radius:50%;background:#526985}
+    .online{font-size:10px;color:#69e4b4;display:flex;align-items:center;gap:6px}
+    .online:before{content:"";width:6px;height:6px;border-radius:50%;background:#69e4b4}
+    .chat-layout{display:grid;grid-template-columns:145px 1fr;gap:15px}
+    .people{border-right:1px solid var(--line);padding-right:12px}
+    .person{display:flex;align-items:center;gap:8px;padding:9px 3px;border-radius:9px}
+    .person.active{background:#2a5d9633}
+    .face{width:29px;height:29px;border-radius:10px;display:grid;place-items:center;color:#102039;font-size:10px;font-weight:900;flex:none}
+    .face.one{background:#f2bd77}.face.two{background:#6dd8cf}.face.three{background:#a6baff}.face.four{background:#e8a5c7}
+    .person b{display:block;font-size:10px}.person small{display:block;font-size:8px;color:#8297b4;margin-top:3px}
+    .conversation{min-width:0}
+    .contact{display:flex;align-items:center;gap:9px;margin-bottom:16px}
+    .contact strong{font-size:11px}.contact small{display:block;color:#8ea3c1;font-size:9px;margin-top:3px}
+    .bubble{max-width:86%;padding:10px 12px;border-radius:12px;font-size:10px;line-height:1.55;margin:9px 0;color:#dce8fa;background:#1d3150}
+    .bubble.mine{margin-left:auto;background:linear-gradient(120deg,#246cc2,#278eaa);color:white;border-bottom-right-radius:4px}
+    .typing{display:flex;gap:4px;padding:8px 12px;width:43px;background:#1d3150;border-radius:12px;margin-top:10px}
+    .typing i{width:4px;height:4px;background:#9eb4d2;border-radius:50%}
+    .call-card{position:absolute;right:-15px;bottom:14px;width:190px;padding:12px;border-radius:17px;background:#172e4d;border:1px solid #79a6e45c;box-shadow:0 18px 40px #0007;transform:rotate(5deg)}
+    .call-people{display:flex;gap:7px;margin-bottom:10px}
+    .call-face{height:58px;flex:1;border-radius:10px;display:grid;place-items:center;font-size:23px;background:linear-gradient(145deg,#356a8b,#203c65)}
+    .call-face:nth-child(2){background:linear-gradient(145deg,#886b8e,#3d426e)}
+    .call-caption{display:flex;align-items:center;justify-content:space-between;font-size:9px;color:#d9e7fa}
+    .call-actions{display:flex;gap:5px}.call-actions i{width:17px;height:17px;border-radius:50%;background:#2b8cba}.call-actions i:last-child{background:#e45d6c}
+    .notification{position:absolute;left:-22px;top:54px;padding:12px 14px;border:1px solid #6a9bc45c;background:#142a46;border-radius:14px;box-shadow:0 14px 36px #0006;display:flex;gap:9px;align-items:center;transform:rotate(-5deg)}
+    .notif-icon{width:30px;height:30px;border-radius:10px;background:#245a83;display:grid;place-items:center;color:#80e4ed;font-size:16px}
+    .notification b{display:block;font-size:10px}.notification small{display:block;color:#91a7c3;font-size:8px;margin-top:3px}
+    .features-wrap{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0d1a2eaa,#0c192caa);padding:65px 28px}
+    .section-head{text-align:center;max-width:680px;margin:0 auto 34px}
+    .section-head .eyebrow{margin-bottom:15px}
+    h2{font-size:clamp(27px,4vw,40px);letter-spacing:-.035em;margin-bottom:12px}
+    .section-head p{color:var(--muted);line-height:1.7;font-size:14px}
+    .features{max-width:1144px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+    .feature{padding:23px 20px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#152944b8,#101e34b8);transition:.2s}
+    .feature:hover{transform:translateY(-4px);border-color:#4d9bdb80}
+    .feature-icon{width:42px;height:42px;border-radius:13px;background:#24527a66;display:grid;place-items:center;color:#78dce8;font-size:20px;margin-bottom:17px}
+    .feature h3{font-size:15px;margin-bottom:9px}.feature p{font-size:12px;line-height:1.7;color:#a9bad2}
+    .bottom-cta{max-width:1100px;margin:65px auto;padding:0 28px}
+    .cta-panel{position:relative;overflow:hidden;text-align:center;padding:52px 25px;border-radius:24px;border:1px solid #5595d34d;background:radial-gradient(ellipse at 50% 0%,#286db34a,transparent 60%),#11243d}
+    .cta-panel:after{content:"";position:absolute;width:250px;height:250px;border:1px solid #69b7e51b;border-radius:50%;top:-160px;left:calc(50% - 125px);box-shadow:0 0 0 30px #69b7e50a,0 0 0 60px #69b7e507}
+    .cta-panel h2{position:relative;z-index:1}.cta-panel p{position:relative;z-index:1;color:#aebfd6;font-size:14px;margin:0 auto 24px;max-width:520px;line-height:1.7}
+    .cta-panel .main-cta{position:relative;z-index:1}
+    footer{border-top:1px solid var(--line);padding:25px 28px;text-align:center;color:#8195b2;font-size:12px}
+    @media(max-width:900px){.hero{grid-template-columns:1fr;gap:15px;padding-top:55px}.hero-copy{text-align:center}.hero h1,.intro{margin-left:auto;margin-right:auto}.hero-actions,.trustline{justify-content:center}.visual{min-height:420px;max-width:600px;width:100%;margin:auto}.features{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:560px){.topbar{padding:16px 18px}.tagline{display:none}.top-cta{padding:12px 13px;font-size:10px}.brand{font-size:15px}.brand-mark{width:34px;height:34px}.hero{padding:45px 19px 55px}.hero h1{font-size:44px}.intro{font-size:15px}.visual{min-height:345px}.app-window{padding:13px;border-radius:18px}.chat-layout{grid-template-columns:104px 1fr;gap:9px}.person{gap:5px}.face{width:24px;height:24px}.person b{font-size:8px}.person small{font-size:7px}.bubble{font-size:8px;padding:8px}.call-card{right:-4px;bottom:0;width:145px}.call-face{height:43px}.notification{left:-4px;top:20px;padding:9px}.features-wrap{padding:48px 18px}.features{gap:10px}.feature{padding:17px 14px}.feature h3{font-size:13px}.feature p{font-size:11px}.feature-icon{width:36px;height:36px;margin-bottom:12px}.bottom-cta{margin:45px auto;padding:0 18px}.cta-panel{padding:42px 18px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+  </style>
 </head>
-
 <body>
-  <header>
-    <div class="logo">DMA 26 <span>CHAT</span></div>
-    <div>Connect. Share. Communicate.</div>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="DMA 26 Chat home"><span class="brand-mark">26</span><span>DMA 26 <span>CHAT</span></span></a>
+    <div class="tagline">Connect. Share. Communicate.</div>
+    <a class="top-cta" href="auth.html">START RIGHT NOW <span aria-hidden="true">↗</span></a>
   </header>
 
   <main>
     <section class="hero">
-      <h1>Your world.<br><span>Your conversations.</span></h1>
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> YOUR PEOPLE. YOUR SPACE.</div>
+        <h1>Your world.<br><span>Your conversations.</span></h1>
+        <p class="intro">Bring your conversations together with DMA 26 Chat. Send messages, share moments, build groups, and connect with people through voice and video calls — all in one welcoming place.</p>
+        <div class="hero-actions">
+          <a class="main-cta" href="auth.html">GET STARTED <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="login.html">Already have an account? Log in</a>
+        </div>
+        <div class="trustline">
+          <span class="avatar-stack" aria-hidden="true"><span class="avatar a1">A</span><span class="avatar a2">J</span><span class="avatar a3">M</span><span class="avatar a4">S</span></span>
+          <span>One place to stay close, wherever life takes you.</span>
+        </div>
+      </div>
 
-      <p>
-        Welcome to DMA 26 Chat — a modern communication platform
-        designed for private conversations, groups, contacts,
-        pictures, videos and status updates.
-      </p>
-
-      <div class="actions">
-        <button class="primary" onclick="window.location.href='auth.html'">
-          Get Started
-        </button>
-
-        <button class="secondary" onclick="window.location.href='login.html'">
-          Login
-        </button>
+      <div class="visual" aria-label="Illustration of a messaging conversation, contacts, notifications and a video call">
+        <div class="orb"></div>
+        <div class="notification"><span class="notif-icon" aria-hidden="true">✉</span><span><b>New message</b><small>You have a new conversation</small></span></div>
+        <div class="app-window">
+          <div class="window-head"><span class="window-title">DMA 26 CHAT</span><span class="online">You're online</span><span class="window-dots"><i></i><i></i><i></i></span></div>
+          <div class="chat-layout">
+            <div class="people">
+              <div class="person active"><span class="face one">AM</span><span><b>Amara</b><small>Online</small></span></div>
+              <div class="person"><span class="face two">JD</span><span><b>Jordan</b><small>Last seen recently</small></span></div>
+              <div class="person"><span class="face three">MK</span><span><b>Michael</b><small>Online</small></span></div>
+              <div class="person"><span class="face four">SK</span><span><b>Sarah</b><small>New photo</small></span></div>
+            </div>
+            <div class="conversation">
+              <div class="contact"><span class="face one">AM</span><span><strong>Amara M.</strong><small>Active now</small></span></div>
+              <div class="bubble">Hey! How is your day going?</div>
+              <div class="bubble mine">It's going great! Good to hear from you.</div>
+              <div class="bubble">We should catch up with everyone soon 😊</div>
+              <div class="typing"><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="call-card"><div class="call-people"><span class="call-face" aria-hidden="true">🙂</span><span class="call-face" aria-hidden="true">😄</span></div><div class="call-caption"><span>Group video call</span><span class="call-actions"><i></i><i></i><i></i></span></div></div>
       </div>
     </section>
 
-    <section class="features">
-      <div class="feature">
-        <h3>Private Messages</h3>
-        <p>Connect with people through personal conversations.</p>
+    <section class="features-wrap">
+      <div class="section-head">
+        <div class="eyebrow"><span class="pulse"></span> MADE TO KEEP YOU CONNECTED</div>
+        <h2>Everything you need to stay in touch</h2>
+        <p>From a quick hello to a lively group conversation, enjoy simple ways to connect and share your everyday moments.</p>
       </div>
-
-      <div class="feature">
-        <h3>Groups</h3>
-        <p>Create groups and communicate with several people.</p>
+      <div class="features">
+        <article class="feature"><div class="feature-icon" aria-hidden="true">▤</div><h3>Instant messaging</h3><p>Send personal messages and keep conversations moving with people who matter.</p></article>
+        <article class="feature"><div class="feature-icon" aria-hidden="true">◉</div><h3>Voice &amp; video calls</h3><p>Talk face-to-face or by voice when a message is not enough.</p></article>
+        <article class="feature"><div class="feature-icon" aria-hidden="true">◎</div><h3>Groups &amp; contacts</h3><p>Bring friends and communities together in shared group conversations.</p></article>
+        <article class="feature"><div class="feature-icon" aria-hidden="true">▣</div><h3>Share your moments</h3><p>Share photos, videos, status updates, and the moments you want others to see.</p></article>
+        <article class="feature"><div class="feature-icon" aria-hidden="true">◌</div><h3>Your profile</h3><p>Set up your profile and picture so people can recognise and connect with you.</p></article>
+        <article class="feature"><div class="feature-icon" aria-hidden="true">✦</div><h3>Stay in the loop</h3><p>See activity indicators and notifications that help you keep up with conversations.</p></article>
+        <article class="feature"><div class="feature-icon" aria-hidden="true">⌁</div><h3>Express yourself</h3><p>Use messages and media to make every conversation feel more personal.</p></article>
+        <article class="feature"><div class="feature-icon" aria-hidden="true">◇</div><h3>Privacy controls</h3><p>Manage account and privacy settings to shape your experience.</p></article>
       </div>
+    </section>
 
-      <div class="feature">
-        <h3>Status Updates</h3>
-        <p>Share text, pictures and videos with your audience.</p>
-      </div>
-
-      <div class="feature">
-        <h3>Privacy and Security</h3>
-        <p>Build your account around secure access and privacy controls.</p>
+    <section class="bottom-cta">
+      <div class="cta-panel">
+        <h2>Good conversations start here.</h2>
+        <p>Join DMA 26 Chat and bring your people a little closer. Create your account and start connecting.</p>
+        <a class="main-cta" href="auth.html">GET STARTED <span aria-hidden="true">→</span></a>
       </div>
     </section>
   </main>
 
-  <footer>
-    © 2026 DMA 26 Chat. All rights reserved.
-  </footer>
+  <footer>© 2026 DMA 26 Chat. All rights reserved.</footer>
 </body>
 </html>
