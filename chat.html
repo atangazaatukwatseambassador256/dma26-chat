@@ -363,6 +363,38 @@ let typingUsers=new Set();
 let readReceipts=new Map();
 const callChannels=new Map();
 let peerConnection=null,localCallStream=null,remoteCallStream=null,activeCall=null,pendingIncomingCall=null,pendingIceCandidates=[];
+let callToneContext=null,callToneTimer=null,callTimeoutTimer=null;
+function stopCallTone(){
+ if(callToneTimer){clearInterval(callToneTimer);callToneTimer=null;}
+ if(callToneContext){callToneContext.close().catch(()=>{});callToneContext=null;}
+}
+function startCallTone(kind="ring"){
+ stopCallTone();
+ try{
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return;
+  callToneContext=new AudioContextClass();
+  const ctx=callToneContext;
+  const playPulse=()=>{
+   if(ctx.state==="suspended")ctx.resume().catch(()=>{});
+   const now=ctx.currentTime;
+   const frequencies=kind==="ringback"?[440,480]:[440,520];
+   frequencies.forEach((frequency,index)=>{
+    const oscillator=ctx.createOscillator(),gain=ctx.createGain();
+    oscillator.type="sine";oscillator.frequency.value=frequency;
+    gain.gain.setValueAtTime(.0001,now);
+    gain.gain.exponentialRampToValueAtTime(.12,now+.04);
+    gain.gain.setValueAtTime(.12,now+.32);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+.42);
+    oscillator.connect(gain);gain.connect(ctx.destination);
+    oscillator.start(now);oscillator.stop(now+.44);
+   });
+  };
+  playPulse();callToneTimer=setInterval(playPulse,kind==="ringback"?1700:1250);
+ }catch(error){console.warn("Call tone unavailable:",error);}
+}
+function clearCallTimeout(){if(callTimeoutTimer){clearTimeout(callTimeoutTimer);callTimeoutTimer=null;}}
+
 let livekitRoom=null;
 let onlineChannel=null;
 let onlineUsers=new Set();
@@ -1054,8 +1086,10 @@ async function subscribeToCalls(conversationId){
    if(receiveError||!canReceive){await sendCallSignal("reject",{to_user_id:payload.from_user_id},incomingContext);return;}
    if(activeCall){await sendCallSignal("reject",{to_user_id:payload.from_user_id},incomingContext);return;}
    pendingIncomingCall=payload;activeCall=incomingContext;
+   startCallTone("ring");clearCallTimeout();
+   callTimeoutTimer=setTimeout(async()=>{if(activeCall?.id===incomingContext.id){await sendCallSignal("reject",{to_user_id:incomingContext.targetUserId},incomingContext);cleanupCall(true);}},45000);
    document.getElementById("callTitle").textContent=(payload.mode==="video"?"Incoming video call":"Incoming voice call");
-   document.getElementById("callStatus").textContent="Incoming call from "+(conversation?.displayTitle||"your contact");
+   document.getElementById("callStatus").textContent="Ringing… Incoming call from "+(conversation?.displayTitle||"your contact");
    document.getElementById("acceptCallButton").style.display="inline-block";
    document.getElementById("declineCallButton").style.display="inline-block";
    document.getElementById("hangupCallButton").style.display="none";
@@ -1064,6 +1098,7 @@ async function subscribeToCalls(conversationId){
   }
   if(!activeCall||payload.call_id!==activeCall.id||activeCall.conversationId!==conversationId)return;
   if(payload.type==="answer"&&peerConnection){
+   stopCallTone();clearCallTimeout();
    await peerConnection.setRemoteDescription(new RTCSessionDescription(payload.description));
    for(const candidate of pendingIceCandidates.splice(0)){try{await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));}catch(e){console.warn(e);}}
    document.getElementById("callStatus").textContent="Call connected";
@@ -1071,6 +1106,7 @@ async function subscribeToCalls(conversationId){
    if(peerConnection?.remoteDescription){try{await peerConnection.addIceCandidate(new RTCIceCandidate(payload.candidate));}catch(e){console.warn("ICE candidate error",e);}}
    else pendingIceCandidates.push(payload.candidate);
   }else if(payload.type==="end"||payload.type==="reject"){
+   stopCallTone();clearCallTimeout();
    document.getElementById("callStatus").textContent=payload.type==="reject"?"Call declined":"Call ended";
    cleanupCall(false);
   }
@@ -1132,20 +1168,25 @@ async function startCall(mode){
  if(!entry?.ready){showNotice("Call signaling is not ready for this chat. Try again in a moment.",true);return;}
  try{
   activeCall={id:crypto.randomUUID(),targetUserId:target.user_id,mode,incoming:false,conversationId:currentConversation.id};
-  await createCallPeer(mode,target.user_id);
-  const offer=await peerConnection.createOffer();await peerConnection.setLocalDescription(offer);
+  const isTargetOnline=onlineUsers.has(target.user_id);
   document.getElementById("callTitle").textContent=mode==="video"?"Video call":"Voice call";
-  document.getElementById("callStatus").textContent="Calling "+(target.nickname||"your contact")+"...";
+  document.getElementById("callStatus").textContent=isTargetOnline?"Ringing "+(target.nickname||"your contact")+"…":"Calling "+(target.nickname||"your contact")+" (offline — waiting)…";
   document.getElementById("acceptCallButton").style.display="none";
   document.getElementById("declineCallButton").style.display="none";
   document.getElementById("hangupCallButton").style.display="inline-block";
   document.getElementById("callModal").classList.add("open");
+  startCallTone("ringback");clearCallTimeout();
+  const outgoingContext=activeCall;
+  callTimeoutTimer=setTimeout(async()=>{if(activeCall?.id===outgoingContext.id){document.getElementById("callStatus").textContent="No answer";await sendCallSignal("end",{},outgoingContext);cleanupCall(false);}},45000);
+  await createCallPeer(mode,target.user_id);
+  const offer=await peerConnection.createOffer();await peerConnection.setLocalDescription(offer);
   await sendCallSignal("offer",{to_user_id:target.user_id,description:peerConnection.localDescription.toJSON()});
  }catch(error){showNotice("Could not start call: "+(error.message||"Check microphone/camera permissions."),true);cleanupCall(false);}
 }
 async function acceptIncomingCall(){
  if(!pendingIncomingCall||!activeCall)return;
  try{
+  stopCallTone();clearCallTimeout();
   const incoming=pendingIncomingCall;pendingIncomingCall=null;
   await createCallPeer(activeCall.mode,activeCall.targetUserId);
   await peerConnection.setRemoteDescription(new RTCSessionDescription(incoming.description));
@@ -1159,6 +1200,7 @@ async function acceptIncomingCall(){
  }catch(error){showNotice("Could not accept call: "+(error.message||"Check microphone/camera permissions."),true);cleanupCall(true);}
 }
 function cleanupCall(closeModal=true){
+ stopCallTone();clearCallTimeout();
  if(livekitRoom){livekitRoom.disconnect();livekitRoom=null;}
  document.getElementById("livekitGrid").replaceChildren();
  document.getElementById("livekitGrid").style.display="none";
@@ -1173,12 +1215,12 @@ function cleanupCall(closeModal=true){
 }
 async function hangupCall(){
  if(activeCall&&!activeCall.isGroupCall)await sendCallSignal("end");
- cleanupCall(true);
+ stopCallTone();clearCallTimeout();cleanupCall(true);
 }
 document.getElementById("voiceCallButton").addEventListener("click",()=>startCall("audio"));
 document.getElementById("videoCallButton").addEventListener("click",()=>startCall("video"));
 document.getElementById("acceptCallButton").addEventListener("click",acceptIncomingCall);
-document.getElementById("declineCallButton").addEventListener("click",async()=>{if(activeCall)await sendCallSignal("reject");cleanupCall(true);});
+document.getElementById("declineCallButton").addEventListener("click",async()=>{if(activeCall)await sendCallSignal("reject");stopCallTone();clearCallTimeout();cleanupCall(true);});
 document.getElementById("hangupCallButton").addEventListener("click",hangupCall);
 
 /* VOICE NOTES: RECORD, REVIEW, CANCEL, STOP AND SEND */
