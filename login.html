@@ -189,9 +189,18 @@ input:focus{border-color:#8ce9df;box-shadow:0 0 0 3px rgba(140,233,223,.2)}
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_zYrO-tjmnhybxD_N_E0svg_ZP5hgZuX';
 
     const supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_PUBLISHABLE_KEY
-    );
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY,
+  {
+    auth: {
+      // Keep each Chrome tab signed in independently so multiple accounts can coexist.
+      storage: window.sessionStorage,
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  }
+);
 
     function togglePassword() {
       const field = document.getElementById("password");
