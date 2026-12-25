@@ -1195,7 +1195,7 @@ function resetVoiceRecorder(){
  if(recordingTimerId){clearInterval(recordingTimerId);recordingTimerId=null;}
  if(recordingStream){recordingStream.getTracks().forEach(track=>track.stop());recordingStream=null;}
  mediaRecorder=null;recordedChunks=[];recordingStartedAt=0;voiceRecordingPanel.hidden=true;
- voiceNoteButton.textContent="🎙";voiceNoteButton.title="Record a voice note";voiceNoteButton.setAttribute("aria-label","Record a voice note");voiceNoteButton.disabled=false;
+ voiceNoteButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"></path></svg>';voiceNoteButton.title="Record a voice note";voiceNoteButton.setAttribute("aria-label","Record a voice note");voiceNoteButton.disabled=false;
 }
 voiceNoteButton.addEventListener("click",async()=>{
  if(!currentConversation||!currentUser){showNotice("Open a conversation before recording a voice note.",true);return;}
