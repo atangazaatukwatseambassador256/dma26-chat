@@ -209,6 +209,129 @@ body.bubbles-solid .sent{background:#c8f1eb;backdrop-filter:none}
 .message-sticker .sticker-caption{font-size:11px;color:#45646a}
 @media(max-width:520px){.composer{gap:3px;padding:8px 6px}.picker-launch,.mic-action,.attach-action{flex-basis:36px;width:36px;height:38px;font-size:20px}.send{flex-basis:40px;width:40px;height:40px}.composer input{order:10;flex:1 1 auto;min-width:40px;padding:12px 13px}.emoji-sticker-picker{left:0;right:auto;bottom:7px;max-height:62vh}.emoji-grid{grid-template-columns:repeat(7,1fr)}}
 
+
+/* MOBILE LAYOUT FIX: keep the chat viewport usable and every composer control visible. */
+@media (max-width:700px) {
+  html, body {
+    width:100%;
+    height:100%;
+    min-height:100%;
+    overflow:hidden;
+  }
+  body {
+    height:100dvh;
+    min-height:100dvh;
+    overscroll-behavior:none;
+  }
+  .app {
+    width:100%;
+    height:100dvh;
+    min-height:0;
+    overflow:hidden;
+  }
+  .sidebar, .chat {
+    min-height:0;
+    height:100%;
+  }
+  .contacts {
+    min-height:0;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
+  }
+  .chat {
+    overflow:hidden;
+  }
+  .chat-header, #notice, .upload-progress,
+  .voice-recording-panel, .voice-preview-panel, .composer {
+    flex-shrink:0;
+  }
+  .messages {
+    flex:1 1 0%;
+    min-height:0;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
+    touch-action:pan-y;
+  }
+  .composer {
+    display:grid;
+    grid-template-columns:repeat(4, minmax(34px, 40px)) 40px minmax(0, 1fr);
+    align-items:center;
+    gap:4px;
+    padding:8px 7px calc(8px + env(safe-area-inset-bottom));
+    width:100%;
+  }
+  .composer > * {
+    min-width:0;
+    max-width:100%;
+  }
+  .composer .picker-launch,
+  .composer .attach-action,
+  .composer .mic-action {
+    width:100%;
+    height:40px;
+    min-width:34px;
+    flex:initial;
+    justify-self:stretch;
+  }
+  .composer .send {
+    width:40px;
+    height:40px;
+    min-width:40px;
+    flex:initial;
+    justify-self:stretch;
+  }
+  .composer input {
+    order:10;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    padding:11px 12px;
+    font-size:16px;
+  }
+  .picker-shell {
+    position:fixed;
+    left:10px;
+    right:10px;
+    bottom:calc(66px + env(safe-area-inset-bottom));
+    width:auto;
+    z-index:90;
+  }
+  .emoji-sticker-picker {
+    position:relative;
+    left:auto;
+    right:auto;
+    bottom:auto;
+    width:100%;
+    max-height:min(62dvh, 470px);
+    overflow:hidden;
+  }
+  .emoji-grid, .sticker-grid {
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
+  }
+}
+@media (max-width:380px) {
+  .composer {
+    grid-template-columns:repeat(4, minmax(30px, 34px)) 36px minmax(0, 1fr);
+    gap:3px;
+    padding-left:5px;
+    padding-right:5px;
+  }
+  .composer .picker-launch,
+  .composer .attach-action,
+  .composer .mic-action {
+    height:36px;
+    min-width:30px;
+  }
+  .composer .send {
+    width:36px;
+    height:36px;
+    min-width:36px;
+  }
+}
+
 </style>
 </head>
 <body>
