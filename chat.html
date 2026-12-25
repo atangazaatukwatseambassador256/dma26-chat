@@ -174,17 +174,18 @@ body.bubbles-solid .sent{background:#c8f1eb;backdrop-filter:none}
 
 
 /* EXPANDED EMOJI + STICKER PICKER AND COMPOSER CONTROLS */
-.composer{position:relative;gap:7px}
-.composer input{order:0;flex:1}
+.composer{position:relative;gap:7px;direction:ltr}
+.composer>*{order:0;flex-shrink:0}
+.composer input{order:10;flex:1 1 auto;min-width:50px;width:auto}
 .picker-launch,.mic-action,.attach-action{flex:0 0 42px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;transition:background .15s,transform .15s}
 .picker-launch:hover,.attach-action:hover{background:#dff2f1;transform:translateY(-1px)}
 .mic-action{background:#183b43;color:#fff;box-shadow:0 3px 10px #092f3628}
 .mic-action:hover{background:#087e8b}
 .mic-action svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .attach-action{font-size:28px;font-weight:300}
-.send{flex:0 0 45px}
-.chat{position:relative}.picker-shell{position:absolute;right:12px;bottom:70px;z-index:70}
-.emoji-sticker-picker{position:absolute;z-index:60;right:16px;bottom:10px;width:min(390px,calc(100vw - 28px));max-height:min(490px,65vh);overflow:hidden;background:#fff;border:1px solid #d5e7e8;border-radius:17px;box-shadow:0 16px 48px #052f3633;color:#193a40}
+.send{order:4;flex:0 0 45px}
+.chat{position:relative}.picker-shell{position:absolute;left:12px;right:auto;bottom:70px;z-index:70}
+.emoji-sticker-picker{position:absolute;z-index:60;left:0;right:auto;bottom:10px;width:min(390px,calc(100vw - 28px));max-height:min(490px,65vh);overflow:hidden;background:#fff;border:1px solid #d5e7e8;border-radius:17px;box-shadow:0 16px 48px #052f3633;color:#193a40}
 .emoji-sticker-picker[hidden]{display:none}
 .picker-top{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;border-bottom:1px solid #edf2f2}
 .picker-top strong{font-size:14px}.picker-top button{border:0;background:#edf5f5;border-radius:50%;width:28px;height:28px;font-size:20px;color:#45646a}
@@ -201,12 +202,12 @@ body.bubbles-solid .sent{background:#c8f1eb;backdrop-filter:none}
 .sticker-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px;max-height:310px;overflow:auto}
 .sticker-choice{min-height:104px;border:1px solid #e4eeee;border-radius:13px;background:linear-gradient(145deg,#f6ffff,#eaf8f7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px;color:#21474e}
 .sticker-choice:hover{border-color:#8ed6d0;transform:translateY(-1px)}
-.sticker-art{font-size:43px;line-height:1.15;filter:drop-shadow(0 2px 1px #1232)}
+.sticker-art{display:block;width:100%;max-width:125px;height:94px;object-fit:contain;filter:drop-shadow(0 4px 3px #1232)}
 .sticker-caption{font-size:10px;font-weight:700;text-align:center}
 .message-sticker{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:112px;padding:4px 7px}
-.message-sticker .sticker-art{font-size:62px}
+.message-sticker .sticker-art{width:150px;max-width:42vw;height:125px}
 .message-sticker .sticker-caption{font-size:11px;color:#45646a}
-@media(max-width:520px){.composer{gap:3px;padding:8px 6px}.picker-launch,.mic-action,.attach-action{flex-basis:36px;width:36px;height:38px;font-size:20px}.send{flex-basis:40px;width:40px;height:40px}.composer input{padding:12px 13px}.emoji-sticker-picker{right:7px;bottom:7px;max-height:62vh}.emoji-grid{grid-template-columns:repeat(7,1fr)}}
+@media(max-width:520px){.composer{gap:3px;padding:8px 6px}.picker-launch,.mic-action,.attach-action{flex-basis:36px;width:36px;height:38px;font-size:20px}.send{flex-basis:40px;width:40px;height:40px}.composer input{order:10;flex:1 1 auto;min-width:40px;padding:12px 13px}.emoji-sticker-picker{left:0;right:auto;bottom:7px;max-height:62vh}.emoji-grid{grid-template-columns:repeat(7,1fr)}}
 
 </style>
 </head>
@@ -290,12 +291,12 @@ body.bubbles-solid .sent{background:#c8f1eb;backdrop-filter:none}
   </div>
  </div>
  <form class="composer" id="messageForm">
-  <input id="messageInput" placeholder="Select a chat first..." autocomplete="off" aria-label="Type a message" disabled>
   <button type="button" class="composer-action picker-launch" title="Choose emojis" aria-label="Choose emojis" id="emojiButton">😀</button>
   <button type="button" class="composer-action picker-launch" title="Choose stickers" aria-label="Choose stickers" id="stickerButton">✨</button>
-  <button type="button" class="composer-action mic-action" title="Record a voice note" aria-label="Record a voice note" id="voiceNoteButton"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"></path></svg></button>
   <button type="button" class="composer-action attach-action" title="Attach a photo, video, audio file or document" aria-label="Attach a file or photo" id="attachmentButton">＋</button>
+  <button type="button" class="composer-action mic-action" title="Record a voice note" aria-label="Record a voice note" id="voiceNoteButton"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"></path></svg></button>
   <button class="send" id="sendButton" title="Send message" aria-label="Send message" type="submit" disabled>➤</button>
+  <input id="messageInput" placeholder="Select a chat first..." autocomplete="off" aria-label="Type a message" disabled>
  </form>
  <input type="file" id="fileInput" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv">
 </main>
@@ -839,11 +840,13 @@ async function renderMessage(message){
 
  const type=message.message_type||"text";
  if(type==="text"){
-  const stickerMatch=(message.content||"").match(/^\[sticker\]([^|]+)\|(.+)$/);
+  const stickerMatch=(message.content||"").match(/^\[sticker\]([^|]+)\|([^|]+)\|(.+)$/)||((message.content||"").match(/^\[sticker\]([^|]+)\|(.+)$/)&&["",$2||"goat",$1,$2]);
   if(stickerMatch){
+   const legacy=(message.content||"").match(/^\[sticker\]([^|]+)\|(.+)$/);
+   const kind=legacy?"goat":stickerMatch[1],artText=legacy?stickerMatch[1]:stickerMatch[2],captionText=legacy?stickerMatch[2]:stickerMatch[3];
    content.className="message-sticker";
-   const art=document.createElement("div");art.className="sticker-art";art.textContent=stickerMatch[1];
-   const caption=document.createElement("div");caption.className="sticker-caption";caption.textContent=stickerMatch[2];
+   const art=document.createElement("img");art.className="sticker-art";art.alt=captionText;art.src=makeStickerImage(kind,artText,captionText);
+   const caption=document.createElement("div");caption.className="sticker-caption";caption.textContent=captionText;
    content.append(art,caption);
   }else content.textContent=message.content||"";
   return;
@@ -1411,8 +1414,19 @@ const emojiSets={
 };
 const emojiCategoryIcons={"Smileys & people":"😀","Gestures & hearts":"🫶","Animals & nature":"🐼","Food & drink":"🍕","Activities & fun":"⚽","Travel & places":"🚀","Objects & symbols":"💡","Flags & extras":"✨"};
 const stickerItems=[
- ["😂","I CAN'T STOP LAUGHING"],["😭","CRYING IN 4K"],["🤣","DEAD 😂"],["😎","TOO COOL"],["🤔","LET ME THINK"],["🙄","REALLY?!"],["🥹","SO TOUCHING"],["🤯","MIND BLOWN"],["😴","I'M OUT"],["🤫","OUR LITTLE SECRET"],["🤦","OH NOOO"],["🤷","WHO KNOWS?"],["😤","NOT TODAY"],["🥳","LET'S CELEBRATE"],["😍","LOVE THIS!"],["😘","MUAH!"],["🤗","BIG HUG"],["🫶","LOVE YOU LOTS"],["💃","DANCE TIME"],["🕺","MOVE IT!"],["🐼","CUTE BUT DANGEROUS"],["🐸","IT'S GIVING..."],["🐵","MONKEY BUSINESS"],["🐱","MEOW!"],["🐶","GOOD DOGGO"],["🦆","QUACK QUACK"],["🐔","WHO WOKE ME?"],["🦄","MAGIC VIBES"],["👑","BOSS MODE"],["💸","MONEY MOVES"],["🔥","ON FIRE!"],["💯","PERFECT!"],["💀","I'M FINISHED"],["👀","I'M WATCHING"],["🫡","YES, BOSS"],["🙏","PLEASE PLEASE"],["👍","APPROVED"],["👎","NOPE"],["🤝","DEAL!"],["🎉","PARTY TIME"],["🍕","PIZZA FIRST"],["☕","NEED COFFEE"],["🚀","LET'S GO!"],["🏆","CHAMPION"],["💔","YOU BROKE IT"],["🌈","GOOD VIBES"],["🌴","CHILL MODE"],["🐢","SLOW DOWN"]
+ ["goat","😂","I CAN'T STOP LAUGHING"],["human","🤣","LAUGHING ON THE FLOOR"],["monkey","😹","HAHAHAHA!"],["human","😭","CRYING IN 4K"],["goat","😱","AAAAAA!"],["human","😎","TOO COOL"],["human","🤔","LET ME THINK"],["cat","🙄","REALLY?!"],["human","🥹","SO TOUCHING"],["monkey","🤯","MIND BLOWN"],["dog","😴","I'M OUT"],["human","🤫","OUR LITTLE SECRET"],["human","🤦","OH NOOO"],["goat","🤷","WHO KNOWS?"],["human","😤","NOT TODAY"],["human","🥳","LET'S CELEBRATE"],["human","😍","LOVE THIS!"],["human","😘","MUAH!"],["dog","🤗","BIG HUG"],["human","🫶","LOVE YOU LOTS"],["human","💃","DANCE TIME"],["monkey","🕺","MOVE IT!"],["panda","🐼","CUTE BUT DANGEROUS"],["frog","🐸","IT'S GIVING..."],["cat","🐱","MEOW!"],["dog","🐶","GOOD DOGGO"],["duck","🦆","QUACK QUACK"],["chicken","🐔","WHO WOKE ME?"],["human","👑","BOSS MODE"],["human","💸","MONEY MOVES"],["goat","🔥","ON FIRE!"],["human","💯","PERFECT!"],["human","💀","I'M FINISHED"],["human","👀","I'M WATCHING"],["human","🫡","YES, BOSS"],["human","🙏","PLEASE PLEASE"],["human","👍","APPROVED"],["human","👎","NOPE"],["human","🤝","DEAL!"],["human","🎉","PARTY TIME"],["human","☕","NEED COFFEE"],["human","🚀","LET'S GO!"],["human","🏆","CHAMPION"],["human","💔","YOU BROKE IT"],["human","🌈","GOOD VIBES"],["goat","😜","SILLY GOAT"],["monkey","😝","STOP IT!"],["dog","🥺","PLEASE?"]
 ];
+function makeStickerImage(kind,emoji,label){
+ const animal=kind!=="human";
+ const palettes={goat:["#f5ead5","#a56a42"],human:["#b66f43","#2e2230"],monkey:["#b97943","#57351f"],cat:["#e7a45e","#5a3b30"],dog:["#d9b28a","#79543a"],panda:["#f6f3ed","#252525"],frog:["#7acb83","#277044"],duck:["#f6d65c","#d88c22"],chicken:["#fff0dc","#c76c43"]};
+ const [skin,hair]=palettes[kind]||palettes.goat;
+ const ears=kind==="goat"?'<path d="M60 70 Q25 20 18 62 Q35 90 63 91 M137 70 Q174 20 180 62 Q160 90 135 91" fill="'+skin+'" stroke="#674a38" stroke-width="5"/><path d="M66 45 Q47 5 68 24 Q82 2 91 38 M110 38 Q122 2 135 24 Q154 5 134 48" fill="#f3eadc" stroke="#674a38" stroke-width="5"/>':animal?'<path d="M54 62 Q27 8 14 42 Q16 77 56 84 M144 62 Q171 8 184 42 Q182 77 142 84" fill="'+skin+'" stroke="#654b3e" stroke-width="5"/>':'<path d="M42 72 Q35 12 98 16 Q161 13 158 78 Q145 42 127 40 Q95 63 55 45Z" fill="'+hair+'"/>';
+ const face=kind==="goat"?'M58 76 Q98 45 142 76 Q150 122 100 142 Q53 127 58 76':animal?'M48 73 Q50 35 98 34 Q151 36 151 77 Q149 137 100 144 Q50 135 48 73':'M48 65 Q48 27 99 28 Q151 28 151 69 Q151 133 100 143 Q48 133 48 65';
+ let mouth='M79 107 Q100 137 122 107'; if(/CRY|SORRY|PLEASE|TOUCH|BROKEN/.test(label))mouth='M80 124 Q100 102 122 124'; if(/LAUGH|HAHA|SILLY|PARTY|DANCE|FLOOR|QUACK/.test(label))mouth='M70 100 Q100 151 130 100 Q101 128 70 100Z';
+ const eye=kind==="goat"?'M70 83 q8 -8 16 0 M112 83 q8 -8 16 0':'M70 82 q8 -8 16 0 M112 82 q8 -8 16 0';
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="220" height="190" viewBox="0 0 200 175"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#e6fff7"/><stop offset="1" stop-color="#dce8ff"/></linearGradient><radialGradient id="skin" cx=".3" cy=".2" r=".9"><stop stop-color="'+skin+'"/><stop offset="1" stop-color="'+(kind==="human"?"#74402e":"#8d6148")+'"/></radialGradient><filter id="shadow"><feGaussianBlur stdDeviation="3"/></filter></defs><ellipse cx="100" cy="158" rx="64" ry="9" fill="#294c4c" opacity=".18" filter="url(#shadow)"/><path d="M28 140 Q10 85 45 38 Q99 -4 154 38 Q192 79 171 143 Q134 174 67 161Z" fill="url(#bg)" stroke="#fff" stroke-width="4"/><path d="M57 155 Q55 129 100 125 Q145 129 143 155Z" fill="'+(kind==="human"?"#238b91":"#e9a34b")+'"/> '+ears+'<path d="'+face+'" fill="url(#skin)" stroke="#654b3e" stroke-width="4"/>'+ (kind==="human"?'': '<path d="M88 128 Q100 157 112 128" fill="#eee0cf" stroke="#6b4b3a" stroke-width="3"/>')+'<path d="'+eye+'" fill="none" stroke="#382b29" stroke-width="5" stroke-linecap="round"/><path d="'+mouth+'" fill="'+(/LAUGH|HAHA|SILLY|PARTY|DANCE|FLOOR|QUACK/.test(label)?"#71343a":"none")+'" stroke="#71343a" stroke-width="5" stroke-linecap="round"/><circle cx="70" cy="99" r="7" fill="#f08a83" opacity=".65"/><circle cx="130" cy="99" r="7" fill="#f08a83" opacity=".65"/><path d="M150 35 l8 -14 7 14 15 4 -12 10 2 15 -13 -8 -13 8 3 -15 -12 -10Z" fill="#ffd166" stroke="#fff" stroke-width="2"/><text x="100" y="171" text-anchor="middle" font-family="Arial" font-size="10" font-weight="900" fill="#31555b">'+label.replace(/[<>&]/g,"")+'</text></svg>';
+ return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
 const emojiGrid=document.getElementById("emojiGrid"),emojiCategories=document.getElementById("emojiCategories"),stickerGrid=document.getElementById("stickerGrid"),picker=document.getElementById("emojiStickerPicker");
 let activeEmojiCategory=Object.keys(emojiSets)[0];
 function renderEmojiCategory(){
@@ -1430,12 +1444,12 @@ Object.keys(emojiSets).forEach(name=>{
  emojiCategories.appendChild(button);
 });
 renderEmojiCategory();
-stickerItems.forEach(([art,label])=>{
+stickerItems.forEach(([kind,art,label])=>{
  const button=document.createElement("button");button.type="button";button.className="sticker-choice";button.title="Send sticker: "+label;
- const emoji=document.createElement("span");emoji.className="sticker-art";emoji.textContent=art;
+ const image=document.createElement("img");image.className="sticker-art";image.alt=label;image.src=makeStickerImage(kind,art,label);
  const caption=document.createElement("span");caption.className="sticker-caption";caption.textContent=label;
- button.append(emoji,caption);
- button.addEventListener("click",async()=>{await sendSticker(art,label);picker.hidden=true;});
+ button.append(image,caption);
+ button.addEventListener("click",async()=>{await sendSticker(kind,art,label);picker.hidden=true;});
  stickerGrid.appendChild(button);
 });
 function openPicker(tab){
@@ -1452,12 +1466,12 @@ document.querySelectorAll(".picker-tab").forEach(b=>b.addEventListener("click",(
 document.addEventListener("click",event=>{
  if(!picker.hidden&&!picker.contains(event.target)&&!event.target.closest("#emojiButton")&&!event.target.closest("#stickerButton"))picker.hidden=true;
 });
-async function sendSticker(art,label){
+async function sendSticker(kind,art,label){
  if(!currentConversation||!currentUser){showNotice("Open a conversation before sending a sticker.",true);return;}
  if(busy)return;
  busy=true;
  const button=document.getElementById("stickerButton");button.disabled=true;
- const stickerContent="[sticker]"+art+"|"+label;
+ const stickerContent="[sticker]"+kind+"|"+art+"|"+label;
  const {data,error}=await supabaseClient.from("messages").insert({conversation_id:currentConversation.id,sender_id:currentUser.id,content:stickerContent,message_type:"text"}).select("id,conversation_id,sender_id,content,message_type,created_at").single();
  busy=false;button.disabled=false;
  if(error){showNotice("Sticker not sent: "+error.message,true);return;}
