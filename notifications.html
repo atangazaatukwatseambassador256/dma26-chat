@@ -45,7 +45,19 @@ a{color:#a8f2e9}
 <script>
 const SUPABASE_URL='https://yfjvqxnrohqxyghbytfn.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_zYrO-tjmnhybxD_N_E0svg_ZP5hgZuX';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const db=window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY,
+  {
+    auth: {
+      // Keep each Chrome tab signed in independently so multiple accounts can coexist.
+      storage: window.sessionStorage,
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  }
+);
 let me=null,items=[],filter='all',channel=null;
 const $=id=>document.getElementById(id);
 function say(t){$('notice').textContent=t;}
