@@ -469,13 +469,13 @@ form.addEventListener("submit", async function(event) {
       }
 
       // Each user's pictures are stored inside their own folder.
-      const filePath =
-        currentUser.id + "/avatar-" + Date.now() + "." + extension;
-
+      const mimeTypes = {jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif"};
+      const filePath = currentUser.id + "/avatar-" + Date.now() + "." + extension;
       const { error: uploadError } = await supabase.storage
         .from("profile-pictures")
         .upload(filePath, selectedPhoto, {
           cacheControl: "3600",
+          contentType: mimeTypes[extension],
           upsert: false
         });
 
@@ -489,12 +489,12 @@ form.addEventListener("submit", async function(event) {
 
     const { error: publicError } = await supabase
       .from("profiles")
-      .update({
+      .upsert({
+        id: currentUser.id,
         nickname: nickname,
         bio: bio,
         avatar_url: avatarUrl
-      })
-      .eq("id", currentUser.id);
+      }, { onConflict: "id" });
 
     if (publicError) {
       throw new Error("Public profile could not be saved: " +
@@ -519,9 +519,12 @@ form.addEventListener("submit", async function(event) {
     selectedPhoto = null;
     photo.value = "";
 
-    showAvatar(currentAvatarUrl, nickname);
-
-    showNotice("Your profile has been saved successfully!", true);
+    await showAvatar(currentAvatarUrl, nickname);
+    const { data: savedProfile, error: verifyError } = await supabase
+      .from("profiles").select("avatar_url").eq("id", currentUser.id).maybeSingle();
+    if (verifyError) throw new Error("Profile saved, but could not verify it: " + verifyError.message);
+    if (avatarUrl && savedProfile?.avatar_url !== avatarUrl) throw new Error("Your profile picture did not finish saving. Please try again.");
+    showNotice("Your profile and picture have been saved successfully!", true);
 
   } catch (error) {
     showNotice(error.message || "Something went wrong while saving.");
