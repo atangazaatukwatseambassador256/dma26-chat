@@ -183,7 +183,7 @@ body.bubbles-solid .sent{background:#c8f1eb;backdrop-filter:none}
 .mic-action svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .attach-action{font-size:28px;font-weight:300}
 .send{flex:0 0 45px}
-.picker-shell{position:relative;z-index:40}
+.chat{position:relative}.picker-shell{position:absolute;right:12px;bottom:70px;z-index:70}
 .emoji-sticker-picker{position:absolute;z-index:60;right:16px;bottom:10px;width:min(390px,calc(100vw - 28px));max-height:min(490px,65vh);overflow:hidden;background:#fff;border:1px solid #d5e7e8;border-radius:17px;box-shadow:0 16px 48px #052f3633;color:#193a40}
 .emoji-sticker-picker[hidden]{display:none}
 .picker-top{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;border-bottom:1px solid #edf2f2}
@@ -839,7 +839,7 @@ async function renderMessage(message){
 
  const type=message.message_type||"text";
  if(type==="text"){
-  const stickerMatch=(message.content||"").match(/^\\[sticker\\]([^|]+)\\|(.+)$/);
+  const stickerMatch=(message.content||"").match(/^\[sticker\]([^|]+)\|(.+)$/);
   if(stickerMatch){
    content.className="message-sticker";
    const art=document.createElement("div");art.className="sticker-art";art.textContent=stickerMatch[1];
