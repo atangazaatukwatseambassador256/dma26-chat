@@ -840,10 +840,13 @@ async function renderMessage(message){
 
  const type=message.message_type||"text";
  if(type==="text"){
-  const stickerContent=message.content||"";\n  const stickerMatch=stickerContent.match(/^\[sticker\]([^|]+)\|([^|]+)\|(.+)$/);\n  const legacySticker=stickerContent.match(/^\[sticker\]([^|]+)\|(.+)$/);
-  if(stickerMatch){
-   const legacy=(message.content||"").match(/^\[sticker\]([^|]+)\|(.+)$/);
-   const kind=legacy?"goat":stickerMatch[1],artText=legacy?stickerMatch[1]:stickerMatch[2],captionText=legacy?stickerMatch[2]:stickerMatch[3];
+  const stickerContent=message.content||"";
+  const stickerMatch=stickerContent.match(/^\[sticker\]([^|]+)\|([^|]+)\|(.+)$/);
+  const legacySticker=stickerContent.match(/^\[sticker\]([^|]+)\|(.+)$/);
+  if(stickerMatch||legacySticker){
+   const kind=stickerMatch?stickerMatch[1]:"goat";
+   const artText=stickerMatch?stickerMatch[2]:legacySticker[1];
+   const captionText=stickerMatch?stickerMatch[3]:legacySticker[2];
    content.className="message-sticker";
    const art=document.createElement("img");art.className="sticker-art";art.alt=captionText;art.src=makeStickerImage(kind,artText,captionText);
    const caption=document.createElement("div");caption.className="sticker-caption";caption.textContent=captionText;
@@ -1431,7 +1434,7 @@ const emojiGrid=document.getElementById("emojiGrid"),emojiCategories=document.ge
 let activeEmojiCategory=Object.keys(emojiSets)[0];
 function renderEmojiCategory(){
  emojiGrid.innerHTML="";
- emojiSets[activeEmojiCategory].split(/\\s+/).forEach(emoji=>{
+ emojiSets[activeEmojiCategory].split(/\s+/).forEach(emoji=>{
   const button=document.createElement("button");button.type="button";button.className="emoji-choice";button.textContent=emoji;button.title="Insert "+emoji;
   button.addEventListener("click",()=>{messageInput.value+=emoji;messageInput.focus();});
   emojiGrid.appendChild(button);
