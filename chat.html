@@ -840,7 +840,7 @@ async function renderMessage(message){
 
  const type=message.message_type||"text";
  if(type==="text"){
-  const stickerMatch=(message.content||"").match(/^\[sticker\]([^|]+)\|([^|]+)\|(.+)$/)||((message.content||"").match(/^\[sticker\]([^|]+)\|(.+)$/)&&["",$2||"goat",$1,$2]);
+  const stickerContent=message.content||"";\n  const stickerMatch=stickerContent.match(/^\[sticker\]([^|]+)\|([^|]+)\|(.+)$/);\n  const legacySticker=stickerContent.match(/^\[sticker\]([^|]+)\|(.+)$/);
   if(stickerMatch){
    const legacy=(message.content||"").match(/^\[sticker\]([^|]+)\|(.+)$/);
    const kind=legacy?"goat":stickerMatch[1],artText=legacy?stickerMatch[1]:stickerMatch[2],captionText=legacy?stickerMatch[2]:stickerMatch[3];
