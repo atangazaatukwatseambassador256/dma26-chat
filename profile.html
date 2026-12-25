@@ -281,7 +281,16 @@ const SUPABASE_KEY = "sb_publishable_zYrO-tjmnhybxD_N_E0svg_ZP5hgZuX";
 
 const supabase = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_KEY
+  SUPABASE_KEY,
+  {
+    auth: {
+      // Keep each Chrome tab signed in independently so multiple accounts can coexist.
+      storage: window.sessionStorage,
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  }
 );
 
 const avatar = document.getElementById("avatar");
